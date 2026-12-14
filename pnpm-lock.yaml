@@ -184,6 +184,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      bignumber.js:
+        specifier: ^11.1.5
+        version: 11.1.5
     devDependencies:
       '@swc/core':
         specifier: ^1.16.30
@@ -1092,6 +1096,9 @@ packages:
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
     engines: {node: 18 || 20 || >=22}
+
+  bignumber.js@11.1.5:
+    resolution: {integrity: sha512-6WmzCNtUnfKpbozq+hOgWaZMMzORmYBwF1xZScyoIX3QRYWeKTtxxwDOW5tIz7C9BdjkIYHGTcelCLkXg0mndw==}
 
   brace-expansion@5.1.4:
     resolution: {integrity: sha512-67xbBmHsLUybwUsV3GakzDq/IcaE7bdwqj3BVasf47RkxthHS8jWUTDVydoODGiIUJbsgqDlII9SAIA83YlfHQ==}
@@ -2057,6 +2064,8 @@ snapshots:
       js-tokens: 10.0.2
 
   balanced-match@4.0.4: {}
+
+  bignumber.js@11.1.5: {}
 
   brace-expansion@5.1.4:
     dependencies:

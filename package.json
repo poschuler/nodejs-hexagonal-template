@@ -37,6 +37,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts",
     "db:migrate:down": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts down"
   },
+  "dependencies": {
+    "bignumber.js": "^11.1.5"
+  },
   "devDependencies": {
     "@swc/core": "^1.16.30",
     "@tsconfig/node26": "^26.0.2",
