@@ -1,0 +1,29 @@
+import {
+  applicationError,
+  type ErrorsOf,
+} from "../../../shared/domain/application-error.js";
+
+export const ProductErrors = {
+  invalidName: (maxLength: number) =>
+    applicationError(
+      "Product.invalidName",
+      `A product name must have between 1 and ${maxLength} characters.`,
+    ),
+  invalidStore: (maxLength: number) =>
+    applicationError(
+      "Product.invalidStore",
+      `A store must have between 1 and ${maxLength} characters.`,
+    ),
+  currencyMismatch: (current: string, received: string) =>
+    applicationError(
+      "Product.currencyMismatch",
+      `The product is priced in ${current}, not in ${received}.`,
+    ),
+  alreadyExists: (name: string, store: string) =>
+    applicationError(
+      "Product.alreadyExists",
+      `"${name}" is already registered in ${store}.`,
+    ),
+} as const;
+
+export type ProductError = ErrorsOf<typeof ProductErrors>;
