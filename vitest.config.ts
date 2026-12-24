@@ -2,6 +2,9 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // Applies to every project: a test that never reaches an expect fails,
+    // even when the expect is written inside a branch that did not run.
+    expect: { requireAssertions: true },
     projects: [
       {
         test: {

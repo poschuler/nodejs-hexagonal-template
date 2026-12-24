@@ -1,6 +1,8 @@
-import { assert, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { Currency } from "#src/shared/domain/currency.js";
+
+import { currencyOf } from "../../../support/shared-domain.js";
 
 describe("Currency", () => {
   it.each([
@@ -34,10 +36,8 @@ describe("Currency", () => {
       });
     },
   );
-});
 
-function currencyOf(code: string): Currency {
-  const result = Currency.fromCode(code);
-  assert(result.ok);
-  return result.value;
-}
+  it("cannot be modified once created", () => {
+    expect(Object.isFrozen(currencyOf("PEN"))).toBe(true);
+  });
+});

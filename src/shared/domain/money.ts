@@ -53,13 +53,30 @@ export class Money extends ValueObject {
     return Result.success(new Money(amount.value, currency.value));
   }
 
-  // Two currencies have no common arithmetic: mixing them is a bug.
+  public static zero(currency: Currency): Money {
+    return new Money(Amount.zero(), currency);
+  }
+
+  // Two currencies have no common arithmetic: mixing them is a bug, here and
+  // in subtract.
+  public add(other: Money): Money {
+    if (!this.currency.equals(other.currency)) {
+      throw new Error("Cannot add money with different currencies");
+    }
+
+    return new Money(this.amount.add(other.amount), this.currency);
+  }
+
   public subtract(other: Money): Money {
     if (!this.currency.equals(other.currency)) {
       throw new Error("Cannot subtract money with different currencies");
     }
 
     return new Money(this.amount.subtract(other.amount), this.currency);
+  }
+
+  public isZero(): boolean {
+    return this.amount.isZero();
   }
 
   public override toString(): string {

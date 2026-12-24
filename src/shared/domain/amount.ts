@@ -31,6 +31,11 @@ export class Amount extends ValueObject {
     return Result.success(new Amount(new BigNumber(input)));
   }
 
+  // Zero is always valid, so there is no Result to unwrap.
+  public static zero(): Amount {
+    return new Amount(new BigNumber(0));
+  }
+
   public round(decimals: number): Amount {
     assertDecimals(decimals);
     return new Amount(this.#value.dp(decimals, BigNumber.ROUND_HALF_UP));
@@ -42,6 +47,16 @@ export class Amount extends ValueObject {
 
   public subtract(other: Amount): Amount {
     return new Amount(this.#value.minus(other.#value));
+  }
+
+  // The factor is an Amount, so it is already exact and valid. The product
+  // keeps every decimal: rounding is up to the caller.
+  public times(factor: Amount): Amount {
+    return new Amount(this.#value.times(factor.#value));
+  }
+
+  public isZero(): boolean {
+    return this.#value.isZero();
   }
 
   // Compared with zero rather than BigNumber's isNegative(), which is true
