@@ -26,6 +26,11 @@ export const ProductErrors = {
     ),
   notFound: () =>
     applicationError("Product.notFound", "There is no product with that id."),
+  outdated: () =>
+    applicationError(
+      "Product.outdated",
+      "The product changed since it was read. Read it again and retry.",
+    ),
 } as const;
 
 export type ProductError = ErrorsOf<typeof ProductErrors>;

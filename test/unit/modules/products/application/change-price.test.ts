@@ -74,6 +74,21 @@ describe("ChangePrice", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it("rejects the second of two changes made at once", async () => {
+    const { changePrice, stored } = await setup();
+
+    const [first, second] = await Promise.all([
+      changePrice.execute({ id: ID, amount: "8.00", currency: "PEN" }),
+      changePrice.execute({ id: ID, amount: "9.00", currency: "PEN" }),
+    ]);
+
+    expect(first.ok).toBe(true);
+    assert(!second.ok);
+    expect(second.error.code).toBe("Product.outdated");
+    const product = await stored();
+    expect(product?.price.toString()).toBe("8.00 PEN");
+  });
+
   it.each([
     [{ id: OTHER_ID }, "Product.notFound"],
     [{ id: "coffee" }, "Product.notFound"],

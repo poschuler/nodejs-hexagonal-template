@@ -11,7 +11,9 @@ export interface ProductRepository {
   // with Product.alreadyExists.
   add(product: Product): Promise<Result<undefined, ProductError>>;
 
-  // For a product that is already stored: a missing one is a bug, and throws.
-  // Its name and store never change, so it cannot collide with another.
-  update(product: Product): Promise<void>;
+  // Stores the changes only if nobody updated the product since it was read,
+  // and raises its version; otherwise fails with Product.outdated, also when
+  // it is not stored. To change it again, read it again. The name and store
+  // never change, so it cannot fail with Product.alreadyExists.
+  update(product: Product): Promise<Result<undefined, ProductError>>;
 }

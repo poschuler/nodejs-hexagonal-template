@@ -37,14 +37,14 @@ export class InMemoryProductRepository implements ProductRepository {
     return Promise.resolve(Result.success());
   }
 
-  public update(product: Product): Promise<void> {
-    if (!this.#products.has(product.id)) {
-      return Promise.reject(new Error(`Product not stored: ${product.id}`));
+  public update(product: Product): Promise<Result<undefined, ProductError>> {
+    if (this.#products.get(product.id)?.version !== product.version) {
+      return Promise.resolve(Result.failure(ProductErrors.outdated()));
     }
 
-    this.#products.set(product.id, copyOf(product));
+    this.#products.set(product.id, copyOf(product, product.version + 1));
 
-    return Promise.resolve();
+    return Promise.resolve(Result.success());
   }
 
   #isTaken({ name, store }: Product): boolean {
@@ -58,7 +58,7 @@ function sameText(left: string, right: string): boolean {
   return left.toLowerCase() === right.toLowerCase();
 }
 
-function copyOf(product: Product): Product {
+function copyOf(product: Product, version = product.version): Product {
   return Product.rehydrate({
     id: product.id,
     name: product.name,
@@ -67,5 +67,6 @@ function copyOf(product: Product): Product {
     previousPrice: product.previousPrice,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
+    version,
   });
 }

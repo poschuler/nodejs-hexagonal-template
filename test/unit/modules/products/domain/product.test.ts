@@ -13,7 +13,7 @@ const LATEST = new Date("2026-12-03T10:00:00.000Z");
 
 describe("Product", () => {
   describe("create", () => {
-    it("starts with no previous price and both dates at now", () => {
+    it("starts at version 1, with no previous price and both dates at now", () => {
       const product = productAt(priceOf("10.00", "PEN"));
 
       expect(product.id).toBe(ID);
@@ -23,6 +23,7 @@ describe("Product", () => {
       expect(product.previousPrice).toBeNull();
       expect(product.createdAt).toEqual(CREATED);
       expect(product.updatedAt).toEqual(CREATED);
+      expect(product.version).toBe(1);
     });
 
     it("trims the name and the store", () => {
@@ -155,11 +156,13 @@ describe("Product", () => {
       previousPrice: priceOf("10.00", "PEN"),
       createdAt: CREATED,
       updatedAt: LATER,
+      version: 3,
     });
 
     expect(product.name).toHaveLength(201);
     expect(product.priceDrop()?.toString()).toBe("6.00 PEN");
     expect(product.updatedAt).toEqual(LATER);
+    expect(product.version).toBe(3);
   });
 });
 

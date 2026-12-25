@@ -55,10 +55,12 @@ export class ChangePrice {
       return change;
     }
 
-    if (change.value.changed) {
-      await this.deps.products.update(product);
+    if (!change.value.changed) {
+      return Result.success(product);
     }
 
-    return Result.success(product);
+    const updated = await this.deps.products.update(product);
+
+    return updated.ok ? Result.success(product) : updated;
   }
 }

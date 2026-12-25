@@ -10,6 +10,13 @@ import { priceOf } from "../../../../support/shared-domain.js";
 
 const CREATED = new Date("2026-12-01T10:00:00.000Z");
 const LATER = new Date("2026-12-02T10:00:00.000Z");
+const OUTDATED = {
+  ok: false,
+  error: {
+    code: "Product.outdated",
+    detail: "The product changed since it was read. Read it again and retry.",
+  },
+};
 
 // The behaviour every ProductRepository must have. Each implementation runs
 // it from its own test file: the in-memory one in test/unit, the Postgres one
@@ -85,16 +92,18 @@ export function describeProductRepositoryContract(
       product.changePrice(priceOf("4.00", "PEN"), LATER);
       expect(await stored(repository, product)).toEqual(before);
 
-      await repository.update(product);
-      expect(await stored(repository, product)).toEqual(stateOf(product));
+      expect(await repository.update(product)).toEqual({ ok: true });
+      expect(await stored(repository, product)).toEqual({
+        ...stateOf(product),
+        version: 2,
+      });
     });
 
     it("is not affected by changes to a product it gave back", async () => {
       const repository = createRepository();
       const product = newProduct();
       await repository.add(product);
-      const found = await repository.findById(product.id);
-      assert(found !== null);
+      const found = await find(repository, product);
 
       found.changePrice(priceOf("4.00", "PEN"), LATER);
 
@@ -106,19 +115,48 @@ export function describeProductRepositoryContract(
       const product = newProduct();
       await repository.add(product);
       await repository.update(product);
-      const updated = stateOf(product);
+      const updated = await stored(repository, product);
 
       product.changePrice(priceOf("4.00", "PEN"), LATER);
 
       expect(await stored(repository, product)).toEqual(updated);
     });
 
-    it("throws when updating a product that is not stored", async () => {
+    it("rejects an update when another one came first", async () => {
+      const repository = createRepository();
+      const product = newProduct();
+      await repository.add(product);
+      const first = await find(repository, product);
+      const second = await find(repository, product);
+      first.changePrice(priceOf("8.00", "PEN"), LATER);
+      second.changePrice(priceOf("9.00", "PEN"), LATER);
+
+      await repository.update(first);
+
+      expect(await repository.update(second)).toEqual(OUTDATED);
+      const winner = await find(repository, product);
+      expect(winner.price.toString()).toBe("8.00 PEN");
+    });
+
+    it("accepts the change again once the product is read again", async () => {
+      const repository = createRepository();
+      const product = newProduct();
+      await repository.add(product);
+      await repository.update(product);
+      const again = await find(repository, product);
+      again.changePrice(priceOf("9.00", "PEN"), LATER);
+
+      expect(await repository.update(again)).toEqual({ ok: true });
+      expect(await stored(repository, product)).toEqual({
+        ...stateOf(again),
+        version: 3,
+      });
+    });
+
+    it("rejects an update of a product that is not stored", async () => {
       const repository = createRepository();
 
-      await expect(repository.update(newProduct())).rejects.toThrow(
-        /not stored/i,
-      );
+      expect(await repository.update(newProduct())).toEqual(OUTDATED);
     });
   });
 }
@@ -140,10 +178,17 @@ function newProduct(
   return result.value;
 }
 
+async function find(
+  repository: ProductRepository,
+  { id }: Product,
+): Promise<Product> {
+  const product = await repository.findById(id);
+  assert(product !== null);
+  return product;
+}
+
 async function stored(repository: ProductRepository, product: Product) {
-  const found = await repository.findById(product.id);
-  assert(found !== null);
-  return stateOf(found);
+  return stateOf(await find(repository, product));
 }
 
 // toEqual cannot see # fields: comparing two products directly would ignore
@@ -157,5 +202,6 @@ function stateOf(product: Product) {
     previousPrice: product.previousPrice?.toString() ?? null,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
+    version: product.version,
   };
 }

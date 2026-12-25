@@ -23,6 +23,7 @@ type ProductState = {
   readonly previousPrice: Price | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
+  readonly version: number;
 };
 
 // Something a store sells, whose price we track. An entity: it is the same
@@ -33,6 +34,9 @@ export class Product {
   public readonly name: string;
   public readonly store: string;
   public readonly createdAt: Date;
+  // The version that was read. The repository compares it when updating, and
+  // is the one that raises it.
+  public readonly version: number;
   #price: Price;
   #previousPrice: Price | null;
   #updatedAt: Date;
@@ -42,6 +46,7 @@ export class Product {
     this.name = state.name;
     this.store = state.store;
     this.createdAt = state.createdAt;
+    this.version = state.version;
     this.#price = state.price;
     this.#previousPrice = state.previousPrice;
     this.#updatedAt = state.updatedAt;
@@ -68,6 +73,7 @@ export class Product {
         previousPrice: null,
         createdAt: input.now,
         updatedAt: input.now,
+        version: 1,
       }),
     );
   }
