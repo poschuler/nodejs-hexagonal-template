@@ -51,11 +51,11 @@ export class Product {
     const name = input.name.trim();
     const store = input.store.trim();
 
-    if (!hasLength(name, MAX_NAME_LENGTH)) {
+    if (!isValidText(name, MAX_NAME_LENGTH)) {
       return Result.failure(ProductErrors.invalidName(MAX_NAME_LENGTH));
     }
 
-    if (!hasLength(store, MAX_STORE_LENGTH)) {
+    if (!isValidText(store, MAX_STORE_LENGTH)) {
       return Result.failure(ProductErrors.invalidStore(MAX_STORE_LENGTH));
     }
 
@@ -129,6 +129,8 @@ export class Product {
   }
 }
 
-function hasLength(text: string, max: number): boolean {
-  return text.length >= 1 && text.length <= max;
+// Control characters (a line break, a NUL) have no place in a name, and some
+// databases refuse to store them.
+function isValidText(text: string, max: number): boolean {
+  return text.length >= 1 && text.length <= max && !/\p{Cc}/u.test(text);
 }

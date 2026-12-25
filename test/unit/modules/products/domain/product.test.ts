@@ -38,27 +38,29 @@ describe("Product", () => {
       expect(create({ store: "s".repeat(100) }).ok).toBe(true);
     });
 
-    it.each(["", "   ", "n".repeat(201)])(
+    it.each(["", "   ", "n".repeat(201), "a\0b", "a\nb"])(
       "rejects the name %j as Product.invalidName",
       (name) => {
         expect(create({ name })).toEqual({
           ok: false,
           error: {
             code: "Product.invalidName",
-            detail: "A product name must have between 1 and 200 characters.",
+            detail:
+              "A product name must have between 1 and 200 characters, and no control characters.",
           },
         });
       },
     );
 
-    it.each(["", "   ", "s".repeat(101)])(
+    it.each(["", "   ", "s".repeat(101), "a\0b", "a\nb"])(
       "rejects the store %j as Product.invalidStore",
       (store) => {
         expect(create({ store })).toEqual({
           ok: false,
           error: {
             code: "Product.invalidStore",
-            detail: "A store must have between 1 and 100 characters.",
+            detail:
+              "A store must have between 1 and 100 characters, and no control characters.",
           },
         });
       },

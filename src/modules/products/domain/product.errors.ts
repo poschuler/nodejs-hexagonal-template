@@ -7,12 +7,12 @@ export const ProductErrors = {
   invalidName: (maxLength: number) =>
     applicationError(
       "Product.invalidName",
-      `A product name must have between 1 and ${maxLength} characters.`,
+      `A product name must have between 1 and ${maxLength} characters, and no control characters.`,
     ),
   invalidStore: (maxLength: number) =>
     applicationError(
       "Product.invalidStore",
-      `A store must have between 1 and ${maxLength} characters.`,
+      `A store must have between 1 and ${maxLength} characters, and no control characters.`,
     ),
   currencyMismatch: (current: string, received: string) =>
     applicationError(
