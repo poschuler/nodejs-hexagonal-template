@@ -24,6 +24,8 @@ export const ProductErrors = {
       "Product.alreadyExists",
       `"${name}" is already registered in ${store}.`,
     ),
+  notFound: () =>
+    applicationError("Product.notFound", "There is no product with that id."),
 } as const;
 
 export type ProductError = ErrorsOf<typeof ProductErrors>;
