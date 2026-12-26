@@ -111,6 +111,45 @@
         "path": "^src/modules/",
         "pathNot": ["^src/modules/$1/", "^src/modules/[^/]+/index\\.ts$"]
       }
+    },
+    {
+      "name": "infrastructure-only-from-index",
+      "comment": "Inside a module, only index.ts plugs the infrastructure in. Everything else asks for a port, whatever its folder is called.",
+      "severity": "error",
+      "from": {
+        "path": "^src/modules/([^/]+)/",
+        "pathNot": "^src/modules/[^/]+/(infrastructure/|index\\.ts$)"
+      },
+      "to": {
+        "path": "^src/modules/$1/infrastructure/"
+      }
+    },
+    {
+      "name": "database-only-in-infrastructure",
+      "comment": "Queries live in infrastructure/. index.ts and the entrypoints only pass the connection along; shared/postgres opens it.",
+      "severity": "error",
+      "from": {
+        "path": "^src/",
+        "pathNot": [
+          "^src/modules/[^/]+/(infrastructure/|index\\.ts$)",
+          "^src/shared/postgres/",
+          "^src/entrypoints/"
+        ]
+      },
+      "to": {
+        "path": "(^|/)node_modules/(kysely|pg)/"
+      }
+    },
+    {
+      "name": "entrypoints-are-not-imported",
+      "comment": "An entrypoint starts a process: importing it would start it too.",
+      "severity": "error",
+      "from": {
+        "pathNot": "^src/entrypoints/"
+      },
+      "to": {
+        "path": "^src/entrypoints/"
+      }
     }
   ],
   "options": {
