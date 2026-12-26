@@ -1,31 +1,28 @@
 import { type Kysely, sql } from "kysely";
 
 export async function up(db: Kysely<unknown>): Promise<void> {
-  await db.schema
-    .withSchema("products")
-    .createTable("products")
-    .addColumn("id", "uuid", (column) => column.primaryKey())
-    .addColumn("name", "text", (column) => column.notNull())
-    .addColumn("store", "text", (column) => column.notNull())
-    .addColumn("price_amount", "numeric", (column) => column.notNull())
-    .addColumn("price_currency", "text", (column) => column.notNull())
-    .addColumn("previous_price_amount", "numeric")
-    .addColumn("previous_price_currency", "text")
-    .addColumn("created_at", "timestamptz", (column) => column.notNull())
-    .addColumn("updated_at", "timestamptz", (column) => column.notNull())
-    .addColumn("version", "integer", (column) => column.notNull())
-    .execute();
+  await sql`
+    create table products.products (
+      id                      uuid        primary key,
+      name                    text        not null,
+      store                   text        not null,
+      price_amount            numeric     not null,
+      price_currency          text        not null,
+      previous_price_amount   numeric,
+      previous_price_currency text,
+      created_at              timestamptz not null,
+      updated_at              timestamptz not null,
+      version                 integer     not null
+    )
+  `.execute(db);
 
   // One product per name in a store, whatever the case.
-  await db.schema
-    .withSchema("products")
-    .createIndex("products_name_store_key")
-    .unique()
-    .on("products")
-    .expression(sql`lower(name), lower(store)`)
-    .execute();
+  await sql`
+    create unique index products_name_store_key
+      on products.products (lower(name), lower(store))
+  `.execute(db);
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
-  await db.schema.withSchema("products").dropTable("products").execute();
+  await sql`drop table products.products`.execute(db);
 }

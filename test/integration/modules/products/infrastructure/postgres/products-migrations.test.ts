@@ -7,7 +7,10 @@ import {
   migrateToLatest,
 } from "#src/shared/postgres/migrations.js";
 
-import { createTestDatabase, silentLogger } from "../../support/postgres.js";
+import {
+  createTestDatabase,
+  silentLogger,
+} from "../../../../support/postgres.js";
 
 describe("products migrations", () => {
   it("create the products table", async () => {

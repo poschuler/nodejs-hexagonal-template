@@ -22,18 +22,20 @@ const OUTDATED = {
 // it from its own test file: the in-memory one in test/unit, the Postgres one
 // in test/integration.
 export function describeProductRepositoryContract(
-  createRepository: () => ProductRepository,
+  createRepository: () => ProductRepository | Promise<ProductRepository>,
 ): void {
   describe("ProductRepository contract", () => {
     it("finds nothing for an id that was never added", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
 
       expect(await repository.findById(newProduct().id)).toBeNull();
     });
 
     it("gives back an added product as it was", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
+      // Already changed, so that no two of its values are the same.
       const product = newProduct();
+      product.changePrice(priceOf("4.00", "PEN"), LATER);
 
       expect(await repository.add(product)).toEqual({ ok: true });
 
@@ -41,7 +43,7 @@ export function describeProductRepositoryContract(
     });
 
     it("rejects the same name in the same store, whatever the case", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       await repository.add(newProduct("Coffee", "Corner shop"));
       const repeated = newProduct("COFFEE", "corner SHOP");
 
@@ -56,7 +58,7 @@ export function describeProductRepositoryContract(
     });
 
     it("accepts the same name in another store", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       await repository.add(newProduct("Coffee", "Corner shop"));
 
       const result = await repository.add(newProduct("Coffee", "Market"));
@@ -65,7 +67,7 @@ export function describeProductRepositoryContract(
     });
 
     it("accepts another name in the same store", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       await repository.add(newProduct("Coffee", "Corner shop"));
 
       const result = await repository.add(newProduct("Tea", "Corner shop"));
@@ -74,7 +76,7 @@ export function describeProductRepositoryContract(
     });
 
     it("throws on a repeated id, a bug in the caller", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct("Coffee", "Corner shop");
       await repository.add(product);
 
@@ -84,7 +86,7 @@ export function describeProductRepositoryContract(
     });
 
     it("stores a change only when it is updated", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct();
       await repository.add(product);
       const before = stateOf(product);
@@ -99,8 +101,21 @@ export function describeProductRepositoryContract(
       });
     });
 
+    it("updates only the product it is given", async () => {
+      const repository = await createRepository();
+      const product = newProduct("Coffee", "Corner shop");
+      const other = newProduct("Tea", "Corner shop");
+      await repository.add(product);
+      await repository.add(other);
+      product.changePrice(priceOf("4.00", "PEN"), LATER);
+
+      await repository.update(product);
+
+      expect(await stored(repository, other)).toEqual(stateOf(other));
+    });
+
     it("is not affected by changes to a product it gave back", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct();
       await repository.add(product);
       const found = await find(repository, product);
@@ -111,7 +126,7 @@ export function describeProductRepositoryContract(
     });
 
     it("is not affected by changes made after an update", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct();
       await repository.add(product);
       await repository.update(product);
@@ -123,7 +138,7 @@ export function describeProductRepositoryContract(
     });
 
     it("rejects an update when another one came first", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct();
       await repository.add(product);
       const first = await find(repository, product);
@@ -139,7 +154,7 @@ export function describeProductRepositoryContract(
     });
 
     it("accepts the change again once the product is read again", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
       const product = newProduct();
       await repository.add(product);
       await repository.update(product);
@@ -153,8 +168,35 @@ export function describeProductRepositoryContract(
       });
     });
 
+    it("accepts one of several additions at once", async () => {
+      const repository = await createRepository();
+      const products = ["Coffee", "COFFEE", "coffee"].map((name) =>
+        newProduct(name),
+      );
+
+      const results = await Promise.all(
+        products.map((product) => repository.add(product)),
+      );
+
+      expect(results.filter(({ ok }) => ok)).toHaveLength(1);
+    });
+
+    it("accepts one of several updates at once", async () => {
+      const repository = await createRepository();
+      const product = newProduct();
+      await repository.add(product);
+
+      const results = await Promise.all([
+        repository.update(product),
+        repository.update(product),
+        repository.update(product),
+      ]);
+
+      expect(results.filter(({ ok }) => ok)).toHaveLength(1);
+    });
+
     it("rejects an update of a product that is not stored", async () => {
-      const repository = createRepository();
+      const repository = await createRepository();
 
       expect(await repository.update(newProduct())).toEqual(OUTDATED);
     });
