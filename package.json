@@ -39,12 +39,15 @@
   },
   "dependencies": {
     "bignumber.js": "^11.1.5",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@swc/core": "^1.16.30",
     "@tsconfig/node26": "^26.0.2",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "^18.9.1",
     "oxfmt": "0.82.0",
