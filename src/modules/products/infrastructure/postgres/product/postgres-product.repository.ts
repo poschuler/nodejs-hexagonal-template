@@ -1,7 +1,7 @@
 import { type Kysely, sql } from "kysely";
-import { DatabaseError } from "pg";
 
 import { Result } from "../../../../../shared/domain/result.js";
+import { isUniqueViolation } from "../../../../../shared/postgres/is-unique-violation.js";
 import type { ProductId } from "../../../domain/product/product-id.js";
 import {
   type ProductError,
@@ -12,8 +12,6 @@ import type { ProductRepository } from "../../../domain/product/product.reposito
 import type { ProductsDatabase } from "../products-database.js";
 import { toDomain, toRow } from "./product.mapper.js";
 import type { ProductRow } from "./product.row.js";
-
-const UNIQUE_VIOLATION = "23505";
 
 export class PostgresProductRepository implements ProductRepository {
   public constructor(private readonly db: Kysely<ProductsDatabase>) {}
@@ -51,7 +49,7 @@ export class PostgresProductRepository implements ProductRepository {
         )
       `.execute(this.db);
     } catch (error) {
-      if (isNameTaken(error)) {
+      if (isUniqueViolation(error, "products_name_store_key")) {
         return Result.failure(
           ProductErrors.alreadyExists(product.name, product.store),
         );
@@ -84,14 +82,4 @@ export class PostgresProductRepository implements ProductRepository {
       ? Result.success()
       : Result.failure(ProductErrors.outdated());
   }
-}
-
-// Only the index on name and store: a repeated id breaks another one, and it
-// is a bug.
-function isNameTaken(error: unknown): boolean {
-  return (
-    error instanceof DatabaseError &&
-    error.code === UNIQUE_VIOLATION &&
-    error.constraint === "products_name_store_key"
-  );
 }

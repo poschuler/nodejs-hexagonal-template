@@ -2,6 +2,19 @@ import { type Kysely, sql } from "kysely";
 
 export async function up(db: Kysely<unknown>): Promise<void> {
   await sql`
+    create table products.stores (
+      id         uuid        primary key,
+      name       text        not null,
+      created_at timestamptz not null
+    )
+  `.execute(db);
+
+  // One store per name, whatever the case.
+  await sql`
+    create unique index stores_name_key on products.stores (lower(name))
+  `.execute(db);
+
+  await sql`
     create table products.products (
       id                      uuid        primary key,
       name                    text        not null,
@@ -25,4 +38,5 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 
 export async function down(db: Kysely<unknown>): Promise<void> {
   await sql`drop table products.products`.execute(db);
+  await sql`drop table products.stores`.execute(db);
 }
