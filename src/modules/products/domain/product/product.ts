@@ -54,7 +54,8 @@ export class Product {
   }
 
   public static create(input: NewProduct): Result<Product, ProductError> {
-    const name = input.name.trim();
+    // "é" can be one character or two: NFC keeps a single spelling.
+    const name = input.name.trim().normalize("NFC");
     const store = input.store.trim();
 
     if (!isValidName(name, MAX_NAME_LENGTH)) {

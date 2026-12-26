@@ -31,7 +31,8 @@ export class Store {
   }
 
   public static create(input: NewStore): Result<Store, StoreError> {
-    const name = input.name.trim();
+    // "é" can be one character or two: NFC keeps a single spelling.
+    const name = input.name.trim().normalize("NFC");
 
     if (!isValidName(name, MAX_NAME_LENGTH)) {
       return Result.failure(StoreErrors.invalidName(MAX_NAME_LENGTH));

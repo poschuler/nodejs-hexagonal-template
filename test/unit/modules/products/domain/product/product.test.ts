@@ -34,12 +34,19 @@ describe("Product", () => {
       expect(result.value.store).toBe("Corner shop");
     });
 
+    it("keeps one spelling of a name with accents", () => {
+      const result = create({ name: "Cafe\u0301" });
+
+      assert(result.ok);
+      expect(result.value.name).toBe("Caf\u00e9");
+    });
+
     it("accepts a name and a store at their longest", () => {
       expect(create({ name: "n".repeat(200) }).ok).toBe(true);
       expect(create({ store: "s".repeat(100) }).ok).toBe(true);
     });
 
-    it.each(["", "   ", "n".repeat(201), "a\0b", "a\nb"])(
+    it.each(["", "   ", "n".repeat(201), "a\0b", "a\nb", "a\ud83d"])(
       "rejects the name %j as Product.invalidName",
       (name) => {
         expect(create({ name })).toEqual({
