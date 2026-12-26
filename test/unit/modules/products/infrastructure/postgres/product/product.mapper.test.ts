@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   toDomain,
   toRow,
-} from "#src/modules/products/infrastructure/postgres/product.mapper.js";
-import type { ProductRow } from "#src/modules/products/infrastructure/postgres/product.row.js";
+} from "#src/modules/products/infrastructure/postgres/product/product.mapper.js";
+import type { ProductRow } from "#src/modules/products/infrastructure/postgres/product/product.row.js";
 
 const ROW: ProductRow = {
   id: "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05",

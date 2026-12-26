@@ -1,11 +1,11 @@
 import { Result } from "../../../../shared/domain/result.js";
-import type { ProductId } from "../../domain/product-id.js";
+import type { ProductId } from "../../domain/product/product-id.js";
 import {
   type ProductError,
   ProductErrors,
-} from "../../domain/product.errors.js";
-import { Product } from "../../domain/product.js";
-import type { ProductRepository } from "../../domain/product.repository.js";
+} from "../../domain/product/product.errors.js";
+import { Product } from "../../domain/product/product.js";
+import type { ProductRepository } from "../../domain/product/product.repository.js";
 
 // For tests: the same contract as the Postgres one, without a database. It
 // keeps and returns copies, so a change that is never updated is lost here

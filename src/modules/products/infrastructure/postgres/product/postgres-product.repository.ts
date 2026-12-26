@@ -1,17 +1,17 @@
 import { type Kysely, sql } from "kysely";
 import { DatabaseError } from "pg";
 
-import { Result } from "../../../../shared/domain/result.js";
-import type { ProductId } from "../../domain/product-id.js";
+import { Result } from "../../../../../shared/domain/result.js";
+import type { ProductId } from "../../../domain/product/product-id.js";
 import {
   type ProductError,
   ProductErrors,
-} from "../../domain/product.errors.js";
-import type { Product } from "../../domain/product.js";
-import type { ProductRepository } from "../../domain/product.repository.js";
+} from "../../../domain/product/product.errors.js";
+import type { Product } from "../../../domain/product/product.js";
+import type { ProductRepository } from "../../../domain/product/product.repository.js";
+import type { ProductsDatabase } from "../products-database.js";
 import { toDomain, toRow } from "./product.mapper.js";
 import type { ProductRow } from "./product.row.js";
-import type { ProductsDatabase } from "./products-database.js";
 
 const UNIQUE_VIOLATION = "23505";
 

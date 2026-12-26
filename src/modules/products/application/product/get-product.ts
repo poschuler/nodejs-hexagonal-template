@@ -1,8 +1,11 @@
-import { Result } from "../../../shared/domain/result.js";
-import { isProductId } from "../domain/product-id.js";
-import { type ProductError, ProductErrors } from "../domain/product.errors.js";
-import type { Product } from "../domain/product.js";
-import type { ProductRepository } from "../domain/product.repository.js";
+import { Result } from "../../../../shared/domain/result.js";
+import { isProductId } from "../../domain/product/product-id.js";
+import {
+  type ProductError,
+  ProductErrors,
+} from "../../domain/product/product.errors.js";
+import type { Product } from "../../domain/product/product.js";
+import type { ProductRepository } from "../../domain/product/product.repository.js";
 
 type GetProductDeps = {
   readonly products: ProductRepository;

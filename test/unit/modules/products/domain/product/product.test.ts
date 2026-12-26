@@ -1,10 +1,10 @@
 import { assert, describe, expect, it } from "vitest";
 
-import { isProductId } from "#src/modules/products/domain/product-id.js";
-import { Product } from "#src/modules/products/domain/product.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
+import { Product } from "#src/modules/products/domain/product/product.js";
 import type { Price } from "#src/shared/domain/price.js";
 
-import { priceOf } from "../../../../support/shared-domain.js";
+import { priceOf } from "../../../../../support/shared-domain.js";
 
 const ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05";
 const CREATED = new Date("2026-12-01T10:00:00.000Z");

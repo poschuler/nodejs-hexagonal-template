@@ -1,6 +1,6 @@
-import type { Money } from "../../../shared/domain/money.js";
-import type { Price } from "../../../shared/domain/price.js";
-import { Result } from "../../../shared/domain/result.js";
+import type { Money } from "../../../../shared/domain/money.js";
+import type { Price } from "../../../../shared/domain/price.js";
+import { Result } from "../../../../shared/domain/result.js";
 import type { ProductId } from "./product-id.js";
 import { type ProductError, ProductErrors } from "./product.errors.js";
 

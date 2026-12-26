@@ -1,7 +1,7 @@
 import {
   applicationError,
   type ErrorsOf,
-} from "../../../shared/domain/application-error.js";
+} from "../../../../shared/domain/application-error.js";
 
 export const ProductErrors = {
   invalidName: (maxLength: number) =>

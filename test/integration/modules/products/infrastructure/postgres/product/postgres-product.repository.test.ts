@@ -1,15 +1,15 @@
 import { sql } from "kysely";
 
-import { PostgresProductRepository } from "#src/modules/products/infrastructure/postgres/postgres-product.repository.js";
+import { PostgresProductRepository } from "#src/modules/products/infrastructure/postgres/product/postgres-product.repository.js";
 import type { ProductsDatabase } from "#src/modules/products/infrastructure/postgres/products-database.js";
 import { productsMigrations } from "#src/modules/products/infrastructure/postgres/products-migrations.js";
 import { migrateToLatest } from "#src/shared/postgres/migrations.js";
 
-import { describeProductRepositoryContract } from "../../../../../contract/modules/products/infrastructure/product-repository.contract.js";
+import { describeProductRepositoryContract } from "../../../../../../contract/modules/products/infrastructure/product-repository.contract.js";
 import {
   createTestDatabase,
   silentLogger,
-} from "../../../../support/postgres.js";
+} from "../../../../../support/postgres.js";
 
 describeProductRepositoryContract(async () => {
   const db = await createTestDatabase();

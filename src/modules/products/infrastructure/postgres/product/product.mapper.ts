@@ -1,7 +1,7 @@
-import { Money } from "../../../../shared/domain/money.js";
-import { Price } from "../../../../shared/domain/price.js";
-import { isProductId } from "../../domain/product-id.js";
-import { Product } from "../../domain/product.js";
+import { Money } from "../../../../../shared/domain/money.js";
+import { Price } from "../../../../../shared/domain/price.js";
+import { isProductId } from "../../../domain/product/product-id.js";
+import { Product } from "../../../domain/product/product.js";
 import type { ProductRow } from "./product.row.js";
 
 // The user cannot fix a stored row that this version cannot read (edited by

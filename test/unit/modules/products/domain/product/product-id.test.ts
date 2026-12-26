@@ -2,7 +2,7 @@ import { randomUUIDv7 } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { isProductId } from "#src/modules/products/domain/product-id.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 
 describe("isProductId", () => {
   it("accepts a UUIDv7", () => {

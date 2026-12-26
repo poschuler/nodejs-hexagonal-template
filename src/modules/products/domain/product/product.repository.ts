@@ -1,4 +1,4 @@
-import type { Result } from "../../../shared/domain/result.js";
+import type { Result } from "../../../../shared/domain/result.js";
 import type { ProductId } from "./product-id.js";
 import type { ProductError } from "./product.errors.js";
 import type { Product } from "./product.js";

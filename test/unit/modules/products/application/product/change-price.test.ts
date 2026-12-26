@@ -1,11 +1,11 @@
 import { assert, describe, expect, it, vi } from "vitest";
 
-import { ChangePrice } from "#src/modules/products/application/change-price.js";
-import { isProductId } from "#src/modules/products/domain/product-id.js";
-import { Product } from "#src/modules/products/domain/product.js";
+import { ChangePrice } from "#src/modules/products/application/product/change-price.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
+import { Product } from "#src/modules/products/domain/product/product.js";
 import { InMemoryProductRepository } from "#src/modules/products/infrastructure/in-memory/in-memory-product.repository.js";
 
-import { priceOf } from "../../../../support/shared-domain.js";
+import { priceOf } from "../../../../../support/shared-domain.js";
 
 const ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05";
 const OTHER_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a06";

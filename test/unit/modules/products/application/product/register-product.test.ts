@@ -1,7 +1,7 @@
 import { assert, describe, expect, it } from "vitest";
 
-import { RegisterProduct } from "#src/modules/products/application/register-product.js";
-import { isProductId } from "#src/modules/products/domain/product-id.js";
+import { RegisterProduct } from "#src/modules/products/application/product/register-product.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 import { InMemoryProductRepository } from "#src/modules/products/infrastructure/in-memory/in-memory-product.repository.js";
 
 const FIRST_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05";

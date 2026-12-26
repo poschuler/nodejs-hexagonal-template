@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isProductId } from "#src/modules/products/domain/product-id.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 import { Uuidv7ProductIdGenerator } from "#src/modules/products/infrastructure/uuidv7-product-id-generator.js";
 
 describe("Uuidv7ProductIdGenerator", () => {

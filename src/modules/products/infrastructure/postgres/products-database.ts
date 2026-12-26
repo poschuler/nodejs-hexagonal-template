@@ -1,4 +1,4 @@
-import type { ProductRow } from "./product.row.js";
+import type { ProductRow } from "./product/product.row.js";
 
 // The tables of this module, for Kysely's query builder. The queries here are
 // plain SQL, but both work on the same connection: use the builder where it

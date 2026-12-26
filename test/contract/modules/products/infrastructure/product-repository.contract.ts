@@ -2,9 +2,9 @@ import { randomUUIDv7 } from "node:crypto";
 
 import { assert, describe, expect, it } from "vitest";
 
-import { isProductId } from "#src/modules/products/domain/product-id.js";
-import { Product } from "#src/modules/products/domain/product.js";
-import type { ProductRepository } from "#src/modules/products/domain/product.repository.js";
+import { isProductId } from "#src/modules/products/domain/product/product-id.js";
+import { Product } from "#src/modules/products/domain/product/product.js";
+import type { ProductRepository } from "#src/modules/products/domain/product/product.repository.js";
 
 import { priceOf } from "../../../../support/shared-domain.js";
 
