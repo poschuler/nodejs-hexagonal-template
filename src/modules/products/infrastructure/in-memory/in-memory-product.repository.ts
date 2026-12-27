@@ -1,4 +1,8 @@
 import { Result } from "../../../../shared/domain/result.js";
+import type {
+  PriceHistory,
+  RecordedPrice,
+} from "../../application/price-history/ports.js";
 import type { ProductId } from "../../domain/product/product-id.js";
 import {
   type ProductError,
@@ -9,9 +13,13 @@ import type { ProductRepository } from "../../domain/product/product.repository.
 
 // For tests: the same contract as the Postgres one, without a database. It
 // keeps and returns copies, so a change that is never updated is lost here
-// too.
-export class InMemoryProductRepository implements ProductRepository {
+// too. It also gives the price history: it is the one that has the data.
+export class InMemoryProductRepository
+  implements ProductRepository, PriceHistory
+{
   readonly #products = new Map<ProductId, Product>();
+  // The newest first.
+  readonly #prices = new Map<ProductId, readonly RecordedPrice[]>();
 
   public findById(id: ProductId): Promise<Product | null> {
     const product = this.#products.get(id);
@@ -31,6 +39,7 @@ export class InMemoryProductRepository implements ProductRepository {
     }
 
     this.#products.set(product.id, copyOf(product));
+    this.#recordPrice(product);
 
     return Promise.resolve(Result.success());
   }
@@ -41,8 +50,26 @@ export class InMemoryProductRepository implements ProductRepository {
     }
 
     this.#products.set(product.id, copyOf(product, product.version + 1));
+    this.#recordPrice(product);
 
     return Promise.resolve(Result.success());
+  }
+
+  public latest(
+    id: ProductId,
+    limit: number,
+  ): Promise<readonly RecordedPrice[]> {
+    return Promise.resolve((this.#prices.get(id) ?? []).slice(0, limit));
+  }
+
+  #recordPrice({ id, price, updatedAt }: Product): void {
+    const prices = this.#prices.get(id) ?? [];
+
+    if (prices[0]?.price.equals(price)) {
+      return;
+    }
+
+    this.#prices.set(id, [{ price, since: updatedAt }, ...prices]);
   }
 
   #isTaken({ name, storeId }: Product): boolean {

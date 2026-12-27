@@ -1,8 +1,8 @@
-import { Money } from "../../../../../shared/domain/money.js";
-import { Price } from "../../../../../shared/domain/price.js";
+import type { Price } from "../../../../../shared/domain/price.js";
 import { isProductId } from "../../../domain/product/product-id.js";
 import { Product } from "../../../domain/product/product.js";
 import { isStoreId } from "../../../domain/store/store-id.js";
+import { toPrice } from "../price.mapper.js";
 import type { ProductRow } from "./product.row.js";
 
 // The user cannot fix a stored row that this version cannot read (edited by
@@ -25,7 +25,11 @@ export function toDomain(row: ProductRow): Product {
     id: row.id,
     name: row.name,
     storeId: row.store_id,
-    price: toPrice(row.id, row.price_amount, row.price_currency),
+    price: toPrice(
+      `product row ${row.id}`,
+      row.price_amount,
+      row.price_currency,
+    ),
     previousPrice: toPreviousPrice(row),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -61,21 +65,5 @@ function toPreviousPrice(row: ProductRow): Price | null {
     return null;
   }
 
-  return toPrice(row.id, amount ?? "", currency ?? "");
-}
-
-function toPrice(id: string, amount: string, currency: string): Price {
-  const money = Money.create({ amount, currency });
-
-  if (!money.ok) {
-    throw new Error(`Unreadable product row ${id}: ${money.error.detail}`);
-  }
-
-  const price = Price.create(money.value);
-
-  if (!price.ok) {
-    throw new Error(`Unreadable product row ${id}: ${price.error.detail}`);
-  }
-
-  return price.value;
+  return toPrice(`product row ${row.id}`, amount ?? "", currency ?? "");
 }

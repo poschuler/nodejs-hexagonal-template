@@ -35,9 +35,23 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     create unique index products_store_name_key
       on products.products (store_id, lower(name))
   `.execute(db);
+
+  // Every price a product had. The version tells the order: two changes can
+  // have the same date.
+  await sql`
+    create table products.price_history (
+      product_id uuid        not null references products.products (id),
+      version    integer     not null,
+      amount     numeric     not null,
+      currency   text        not null,
+      changed_at timestamptz not null,
+      primary key (product_id, version)
+    )
+  `.execute(db);
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
+  await sql`drop table products.price_history`.execute(db);
   await sql`drop table products.products`.execute(db);
   await sql`drop table products.stores`.execute(db);
 }

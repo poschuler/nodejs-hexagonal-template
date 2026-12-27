@@ -1,3 +1,4 @@
+import type { PriceHistoryRow } from "./price-history/price-history.row.js";
 import type { ProductRow } from "./product/product.row.js";
 import type { StoreRow } from "./store/store.row.js";
 
@@ -7,4 +8,5 @@ import type { StoreRow } from "./store/store.row.js";
 export type ProductsDatabase = {
   readonly "products.products": ProductRow;
   readonly "products.stores": StoreRow;
+  readonly "products.price_history": PriceHistoryRow;
 };

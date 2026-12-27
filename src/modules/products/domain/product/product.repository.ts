@@ -3,6 +3,8 @@ import type { ProductId } from "./product-id.js";
 import type { ProductError } from "./product.errors.js";
 import type { Product } from "./product.js";
 
+// Storing a product also records its price in the price history, in the same
+// step: both are kept, or none.
 export interface ProductRepository {
   findById(id: ProductId): Promise<Product | null>;
 
