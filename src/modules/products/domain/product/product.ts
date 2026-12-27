@@ -2,16 +2,16 @@ import { isValidName } from "../../../../shared/domain/is-valid-name.js";
 import type { Money } from "../../../../shared/domain/money.js";
 import type { Price } from "../../../../shared/domain/price.js";
 import { Result } from "../../../../shared/domain/result.js";
+import type { StoreId } from "../store/store-id.js";
 import type { ProductId } from "./product-id.js";
 import { type ProductError, ProductErrors } from "./product.errors.js";
 
 const MAX_NAME_LENGTH = 200;
-const MAX_STORE_LENGTH = 100;
 
 type NewProduct = {
   readonly id: ProductId;
   readonly name: string;
-  readonly store: string;
+  readonly storeId: StoreId;
   readonly price: Price;
   readonly now: Date;
 };
@@ -19,7 +19,7 @@ type NewProduct = {
 type ProductState = {
   readonly id: ProductId;
   readonly name: string;
-  readonly store: string;
+  readonly storeId: StoreId;
   readonly price: Price;
   readonly previousPrice: Price | null;
   readonly createdAt: Date;
@@ -33,7 +33,7 @@ type ProductState = {
 export class Product {
   public readonly id: ProductId;
   public readonly name: string;
-  public readonly store: string;
+  public readonly storeId: StoreId;
   public readonly createdAt: Date;
   // The version that was read. The repository compares it when updating, and
   // is the one that raises it.
@@ -45,7 +45,7 @@ export class Product {
   private constructor(state: ProductState) {
     this.id = state.id;
     this.name = state.name;
-    this.store = state.store;
+    this.storeId = state.storeId;
     this.createdAt = state.createdAt;
     this.version = state.version;
     this.#price = state.price;
@@ -56,21 +56,16 @@ export class Product {
   public static create(input: NewProduct): Result<Product, ProductError> {
     // "é" can be one character or two: NFC keeps a single spelling.
     const name = input.name.trim().normalize("NFC");
-    const store = input.store.trim();
 
     if (!isValidName(name, MAX_NAME_LENGTH)) {
       return Result.failure(ProductErrors.invalidName(MAX_NAME_LENGTH));
-    }
-
-    if (!isValidName(store, MAX_STORE_LENGTH)) {
-      return Result.failure(ProductErrors.invalidStore(MAX_STORE_LENGTH));
     }
 
     return Result.success(
       new Product({
         id: input.id,
         name,
-        store,
+        storeId: input.storeId,
         price: input.price,
         previousPrice: null,
         createdAt: input.now,

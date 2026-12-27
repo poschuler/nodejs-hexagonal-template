@@ -9,7 +9,7 @@ import type { ProductRow } from "#src/modules/products/infrastructure/postgres/p
 const ROW: ProductRow = {
   id: "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05",
   name: "Coffee",
-  store: "Corner shop",
+  store_id: "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b01",
   price_amount: "8.50",
   price_currency: "PEN",
   previous_price_amount: "10.00",
@@ -32,7 +32,7 @@ describe("toDomain", () => {
     expect({
       id: product.id,
       name: product.name,
-      store: product.store,
+      storeId: product.storeId,
       price: product.price.toString(),
       previousPrice: product.previousPrice?.toString(),
       createdAt: product.createdAt,
@@ -41,7 +41,7 @@ describe("toDomain", () => {
     }).toEqual({
       id: ROW.id,
       name: "Coffee",
-      store: "Corner shop",
+      storeId: ROW.store_id,
       price: "8.50 PEN",
       previousPrice: "10.00 PEN",
       createdAt: ROW.created_at,
@@ -56,6 +56,7 @@ describe("toDomain", () => {
 
   it.each<[string, Partial<ProductRow>]>([
     ["an id that is not a UUIDv7", { id: "42" }],
+    ["a store id that is not a UUIDv7", { store_id: "42" }],
     ["an amount that is not a number", { price_amount: "NaN" }],
     ["an unsupported currency", { price_currency: "XXX" }],
     ["a negative price", { price_amount: "-1.00" }],

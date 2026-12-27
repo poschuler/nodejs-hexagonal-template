@@ -4,7 +4,7 @@
 export type ProductRow = {
   readonly id: string;
   readonly name: string;
-  readonly store: string;
+  readonly store_id: string;
   // pg reads numeric as a string, so no decimal goes through a float.
   readonly price_amount: string;
   readonly price_currency: string;

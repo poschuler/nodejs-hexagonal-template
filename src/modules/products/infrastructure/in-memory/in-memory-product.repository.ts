@@ -26,9 +26,7 @@ export class InMemoryProductRepository implements ProductRepository {
 
     if (this.#isTaken(product)) {
       return Promise.resolve(
-        Result.failure(
-          ProductErrors.alreadyExists(product.name, product.store),
-        ),
+        Result.failure(ProductErrors.alreadyExists(product.name)),
       );
     }
 
@@ -47,22 +45,20 @@ export class InMemoryProductRepository implements ProductRepository {
     return Promise.resolve(Result.success());
   }
 
-  #isTaken({ name, store }: Product): boolean {
+  #isTaken({ name, storeId }: Product): boolean {
     return [...this.#products.values()].some(
-      (other) => sameText(other.name, name) && sameText(other.store, store),
+      (other) =>
+        other.storeId === storeId &&
+        other.name.toLowerCase() === name.toLowerCase(),
     );
   }
-}
-
-function sameText(left: string, right: string): boolean {
-  return left.toLowerCase() === right.toLowerCase();
 }
 
 function copyOf(product: Product, version = product.version): Product {
   return Product.rehydrate({
     id: product.id,
     name: product.name,
-    store: product.store,
+    storeId: product.storeId,
     price: product.price,
     previousPrice: product.previousPrice,
     createdAt: product.createdAt,

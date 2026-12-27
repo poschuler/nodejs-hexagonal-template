@@ -9,20 +9,15 @@ export const ProductErrors = {
       "Product.invalidName",
       `A product name must have between 1 and ${maxLength} characters, and no control characters.`,
     ),
-  invalidStore: (maxLength: number) =>
-    applicationError(
-      "Product.invalidStore",
-      `A store must have between 1 and ${maxLength} characters, and no control characters.`,
-    ),
   currencyMismatch: (current: string, received: string) =>
     applicationError(
       "Product.currencyMismatch",
       `The product is priced in ${current}, not in ${received}.`,
     ),
-  alreadyExists: (name: string, store: string) =>
+  alreadyExists: (name: string) =>
     applicationError(
       "Product.alreadyExists",
-      `"${name}" is already registered in ${store}.`,
+      `"${name}" is already registered in that store.`,
     ),
   notFound: () =>
     applicationError("Product.notFound", "There is no product with that id."),

@@ -3,21 +3,24 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { ChangePrice } from "#src/modules/products/application/product/change-price.js";
 import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 import { Product } from "#src/modules/products/domain/product/product.js";
+import { isStoreId } from "#src/modules/products/domain/store/store-id.js";
 import { InMemoryProductRepository } from "#src/modules/products/infrastructure/in-memory/in-memory-product.repository.js";
 
 import { priceOf } from "../../../../../support/shared-domain.js";
 
 const ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05";
 const OTHER_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a06";
+const STORE_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b01";
 const CREATED = new Date("2026-12-01T10:00:00.000Z");
 const LATER = new Date("2026-12-02T10:00:00.000Z");
 
 async function setup() {
   assert(isProductId(ID));
+  assert(isStoreId(STORE_ID));
   const product = Product.create({
     id: ID,
     name: "Coffee",
-    store: "Corner shop",
+    storeId: STORE_ID,
     price: priceOf("10.00", "PEN"),
     now: CREATED,
   });

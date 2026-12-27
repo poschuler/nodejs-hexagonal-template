@@ -5,8 +5,17 @@ import { assert, describe, expect, it } from "vitest";
 import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 import { Product } from "#src/modules/products/domain/product/product.js";
 import type { ProductRepository } from "#src/modules/products/domain/product/product.repository.js";
+import {
+  isStoreId,
+  type StoreId,
+} from "#src/modules/products/domain/store/store-id.js";
 
 import { priceOf } from "../../../../support/shared-domain.js";
+
+// The stores the products belong to. A repository that checks them needs them
+// stored beforehand.
+export const CORNER_SHOP = storeId("0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b01");
+export const MARKET = storeId("0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b02");
 
 const CREATED = new Date("2026-12-01T10:00:00.000Z");
 const LATER = new Date("2026-12-02T10:00:00.000Z");
@@ -44,14 +53,14 @@ export function describeProductRepositoryContract(
 
     it("rejects the same name in the same store, whatever the case", async () => {
       const repository = await createRepository();
-      await repository.add(newProduct("Coffee", "Corner shop"));
-      const repeated = newProduct("COFFEE", "corner SHOP");
+      await repository.add(newProduct("Coffee", CORNER_SHOP));
+      const repeated = newProduct("COFFEE", CORNER_SHOP);
 
       expect(await repository.add(repeated)).toEqual({
         ok: false,
         error: {
           code: "Product.alreadyExists",
-          detail: '"COFFEE" is already registered in corner SHOP.',
+          detail: '"COFFEE" is already registered in that store.',
         },
       });
       expect(await repository.findById(repeated.id)).toBeNull();
@@ -59,29 +68,29 @@ export function describeProductRepositoryContract(
 
     it("accepts the same name in another store", async () => {
       const repository = await createRepository();
-      await repository.add(newProduct("Coffee", "Corner shop"));
+      await repository.add(newProduct("Coffee", CORNER_SHOP));
 
-      const result = await repository.add(newProduct("Coffee", "Market"));
+      const result = await repository.add(newProduct("Coffee", MARKET));
 
       expect(result.ok).toBe(true);
     });
 
     it("accepts another name in the same store", async () => {
       const repository = await createRepository();
-      await repository.add(newProduct("Coffee", "Corner shop"));
+      await repository.add(newProduct("Coffee", CORNER_SHOP));
 
-      const result = await repository.add(newProduct("Tea", "Corner shop"));
+      const result = await repository.add(newProduct("Tea", CORNER_SHOP));
 
       expect(result.ok).toBe(true);
     });
 
     it("throws on a repeated id, a bug in the caller", async () => {
       const repository = await createRepository();
-      const product = newProduct("Coffee", "Corner shop");
+      const product = newProduct("Coffee", CORNER_SHOP);
       await repository.add(product);
 
       await expect(
-        repository.add(newProduct("Tea", "Market", product.id)),
+        repository.add(newProduct("Tea", MARKET, product.id)),
       ).rejects.toThrow(/duplicate/i);
     });
 
@@ -103,8 +112,8 @@ export function describeProductRepositoryContract(
 
     it("updates only the product it is given", async () => {
       const repository = await createRepository();
-      const product = newProduct("Coffee", "Corner shop");
-      const other = newProduct("Tea", "Corner shop");
+      const product = newProduct("Coffee", CORNER_SHOP);
+      const other = newProduct("Tea", CORNER_SHOP);
       await repository.add(product);
       await repository.add(other);
       product.changePrice(priceOf("4.00", "PEN"), LATER);
@@ -205,14 +214,14 @@ export function describeProductRepositoryContract(
 
 function newProduct(
   name = "Coffee",
-  store = "Corner shop",
+  store = CORNER_SHOP,
   id: string = randomUUIDv7(),
 ): Product {
   assert(isProductId(id));
   const result = Product.create({
     id,
     name,
-    store,
+    storeId: store,
     price: priceOf("10.00", "PEN"),
     now: CREATED,
   });
@@ -239,11 +248,16 @@ function stateOf(product: Product) {
   return {
     id: product.id,
     name: product.name,
-    store: product.store,
+    storeId: product.storeId,
     price: product.price.toString(),
     previousPrice: product.previousPrice?.toString() ?? null,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
     version: product.version,
   };
+}
+
+function storeId(text: string): StoreId {
+  assert(isStoreId(text));
+  return text;
 }

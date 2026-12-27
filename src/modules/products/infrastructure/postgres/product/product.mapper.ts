@@ -2,6 +2,7 @@ import { Money } from "../../../../../shared/domain/money.js";
 import { Price } from "../../../../../shared/domain/price.js";
 import { isProductId } from "../../../domain/product/product-id.js";
 import { Product } from "../../../domain/product/product.js";
+import { isStoreId } from "../../../domain/store/store-id.js";
 import type { ProductRow } from "./product.row.js";
 
 // The user cannot fix a stored row that this version cannot read (edited by
@@ -14,10 +15,16 @@ export function toDomain(row: ProductRow): Product {
     );
   }
 
+  if (!isStoreId(row.store_id)) {
+    throw new Error(
+      `Unreadable product row ${row.id}: the store id is not a UUIDv7.`,
+    );
+  }
+
   return Product.rehydrate({
     id: row.id,
     name: row.name,
-    store: row.store,
+    storeId: row.store_id,
     price: toPrice(row.id, row.price_amount, row.price_currency),
     previousPrice: toPreviousPrice(row),
     createdAt: row.created_at,
@@ -33,7 +40,7 @@ export function toRow(product: Product): ProductRow {
   return {
     id: product.id,
     name: product.name,
-    store: product.store,
+    store_id: product.storeId,
     price_amount: price.amount,
     price_currency: price.currency,
     previous_price_amount: previousPrice?.amount ?? null,

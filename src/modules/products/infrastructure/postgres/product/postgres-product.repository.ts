@@ -19,7 +19,7 @@ export class PostgresProductRepository implements ProductRepository {
   public async findById(id: ProductId): Promise<Product | null> {
     const { rows } = await sql<ProductRow>`
       select
-        id, name, store,
+        id, name, store_id,
         price_amount, price_currency,
         previous_price_amount, previous_price_currency,
         created_at, updated_at, version
@@ -36,23 +36,21 @@ export class PostgresProductRepository implements ProductRepository {
     try {
       await sql`
         insert into products.products (
-          id, name, store,
+          id, name, store_id,
           price_amount, price_currency,
           previous_price_amount, previous_price_currency,
           created_at, updated_at, version
         )
         values (
-          ${row.id}, ${row.name}, ${row.store},
+          ${row.id}, ${row.name}, ${row.store_id},
           ${row.price_amount}, ${row.price_currency},
           ${row.previous_price_amount}, ${row.previous_price_currency},
           ${row.created_at}, ${row.updated_at}, ${row.version}
         )
       `.execute(this.db);
     } catch (error) {
-      if (isUniqueViolation(error, "products_name_store_key")) {
-        return Result.failure(
-          ProductErrors.alreadyExists(product.name, product.store),
-        );
+      if (isUniqueViolation(error, "products_store_name_key")) {
+        return Result.failure(ProductErrors.alreadyExists(product.name));
       }
 
       throw error;

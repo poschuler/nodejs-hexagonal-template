@@ -2,11 +2,13 @@ import { assert, describe, expect, it } from "vitest";
 
 import { isProductId } from "#src/modules/products/domain/product/product-id.js";
 import { Product } from "#src/modules/products/domain/product/product.js";
+import { isStoreId } from "#src/modules/products/domain/store/store-id.js";
 import type { Price } from "#src/shared/domain/price.js";
 
 import { priceOf } from "../../../../../support/shared-domain.js";
 
 const ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05";
+const STORE_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b01";
 const CREATED = new Date("2026-12-01T10:00:00.000Z");
 const LATER = new Date("2026-12-02T10:00:00.000Z");
 const LATEST = new Date("2026-12-03T10:00:00.000Z");
@@ -18,7 +20,7 @@ describe("Product", () => {
 
       expect(product.id).toBe(ID);
       expect(product.name).toBe("Coffee");
-      expect(product.store).toBe("Corner shop");
+      expect(product.storeId).toBe(STORE_ID);
       expect(product.price.toString()).toBe("10.00 PEN");
       expect(product.previousPrice).toBeNull();
       expect(product.createdAt).toEqual(CREATED);
@@ -26,12 +28,11 @@ describe("Product", () => {
       expect(product.version).toBe(1);
     });
 
-    it("trims the name and the store", () => {
-      const result = create({ name: "  Coffee ", store: " Corner shop  " });
+    it("trims the name", () => {
+      const result = create({ name: "  Coffee " });
 
       assert(result.ok);
       expect(result.value.name).toBe("Coffee");
-      expect(result.value.store).toBe("Corner shop");
     });
 
     it("keeps one spelling of a name with accents", () => {
@@ -41,9 +42,8 @@ describe("Product", () => {
       expect(result.value.name).toBe("Caf\u00e9");
     });
 
-    it("accepts a name and a store at their longest", () => {
+    it("accepts a name at its longest", () => {
       expect(create({ name: "n".repeat(200) }).ok).toBe(true);
-      expect(create({ store: "s".repeat(100) }).ok).toBe(true);
     });
 
     it.each(["", "   ", "n".repeat(201), "a\0b", "a\nb", "a\ud83d"])(
@@ -55,20 +55,6 @@ describe("Product", () => {
             code: "Product.invalidName",
             detail:
               "A product name must have between 1 and 200 characters, and no control characters.",
-          },
-        });
-      },
-    );
-
-    it.each(["", "   ", "s".repeat(101), "a\0b", "a\nb"])(
-      "rejects the store %j as Product.invalidStore",
-      (store) => {
-        expect(create({ store })).toEqual({
-          ok: false,
-          error: {
-            code: "Product.invalidStore",
-            detail:
-              "A store must have between 1 and 100 characters, and no control characters.",
           },
         });
       },
@@ -158,7 +144,7 @@ describe("Product", () => {
     const product = Product.rehydrate({
       id: productId(),
       name: "n".repeat(201),
-      store: "Corner shop",
+      storeId: storeId(),
       price: priceOf("4.00", "PEN"),
       previousPrice: priceOf("10.00", "PEN"),
       createdAt: CREATED,
@@ -173,11 +159,11 @@ describe("Product", () => {
   });
 });
 
-function create(overrides: { name?: string; store?: string; price?: Price }) {
+function create(overrides: { name?: string; price?: Price }) {
   return Product.create({
     id: productId(),
     name: "Coffee",
-    store: "Corner shop",
+    storeId: storeId(),
     price: priceOf("10.00", "PEN"),
     now: CREATED,
     ...overrides,
@@ -193,4 +179,9 @@ function productAt(price: Price): Product {
 function productId() {
   assert(isProductId(ID));
   return ID;
+}
+
+function storeId() {
+  assert(isStoreId(STORE_ID));
+  return STORE_ID;
 }

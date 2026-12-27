@@ -18,7 +18,7 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     create table products.products (
       id                      uuid        primary key,
       name                    text        not null,
-      store                   text        not null,
+      store_id                uuid        not null references products.stores (id),
       price_amount            numeric     not null,
       price_currency          text        not null,
       previous_price_amount   numeric,
@@ -29,10 +29,11 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     )
   `.execute(db);
 
-  // One product per name in a store, whatever the case.
+  // One product per name in a store, whatever the case. The store goes first, so
+  // the index also finds the products of a store.
   await sql`
-    create unique index products_name_store_key
-      on products.products (lower(name), lower(store))
+    create unique index products_store_name_key
+      on products.products (store_id, lower(name))
   `.execute(db);
 }
 
