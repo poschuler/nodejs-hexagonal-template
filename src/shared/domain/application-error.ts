@@ -1,5 +1,7 @@
 // An expected failure is a plain value: a code callers can branch on and a
 // detail that is safe to show. Unexpected failures are thrown instead.
+// "Application" is the whole program, not the application layer: every layer
+// uses this shape, and the prefix of the code says where the error comes from.
 export type ApplicationError<C extends string = string> = {
   readonly code: C;
   readonly detail: string;
