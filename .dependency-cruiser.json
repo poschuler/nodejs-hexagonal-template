@@ -79,7 +79,7 @@
     },
     {
       "name": "adapters-do-not-know-each-other",
-      "comment": "Driving adapters (http, cli) and driven adapters (infrastructure) never import each other, nor does one driving adapter import another; the entrypoints wire them.",
+      "comment": "Driving adapters (http, or a cli if a module adds one) and driven adapters (infrastructure) never import each other, nor does one driving adapter import another; the entrypoints wire them.",
       "severity": "error",
       "from": {
         "path": "^src/modules/([^/]+)/(http|cli|infrastructure)/"

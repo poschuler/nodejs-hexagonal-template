@@ -33,7 +33,6 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm deps:check && pnpm test:coverage",
     "dev": "tsx watch --env-file-if-exists=.env src/entrypoints/api.ts",
     "start": "node --env-file-if-exists=.env --enable-source-maps dist/entrypoints/api.js",
-    "cli": "tsx --env-file-if-exists=.env src/entrypoints/cli.ts",
     "db:migrate": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts",
     "db:migrate:down": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts down"
   },

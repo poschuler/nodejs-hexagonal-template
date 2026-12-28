@@ -5,7 +5,7 @@ import { Currency, type CurrencyCode } from "./currency.js";
 import { Result } from "./result.js";
 import { type EqualityComponent, ValueObject } from "./value-object.js";
 
-// Money as it arrives from outside: an HTTP body, a CLI flag, a row.
+// Money as it arrives from outside: an HTTP body, a row.
 export type MoneyInput = {
   readonly amount: string;
   readonly currency: string;
