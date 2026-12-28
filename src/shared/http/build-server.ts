@@ -36,7 +36,8 @@ export function buildServer({
     logController: new LogController({
       disableRequestLogging: (request) => PROBE_PATHS.includes(request.url),
     }),
-    // A broken URL is answered before any hook or error handler runs.
+    // A broken URL, or an id over 100 characters, is answered before any hook
+    // or error handler runs.
     frameworkErrors: (error, request, reply) => {
       reply.header("x-request-id", request.id);
       answerThrown(error, request, reply);

@@ -1,7 +1,4 @@
-import {
-  applicationError,
-  type ErrorsOf,
-} from "../domain/application-error.js";
+import { applicationError } from "../domain/application-error.js";
 
 // Errors of the HTTP layer itself: the request never reached a use case, or
 // something broke on the way.
@@ -23,5 +20,3 @@ export const HttpErrors = {
   unexpected: () =>
     applicationError("Http.unexpected", "An unexpected error occurred."),
 } as const;
-
-export type HttpError = ErrorsOf<typeof HttpErrors>;

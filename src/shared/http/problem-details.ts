@@ -58,7 +58,8 @@ export function registerProblemDetails(app: FastifyInstance): void {
   app.setErrorHandler(answerThrown);
 }
 
-// Exported because Fastify does not call the error handler for a broken URL.
+// Exported because Fastify does not call the error handler for a URL it
+// cannot route.
 export function answerThrown(
   error: unknown,
   request: FastifyRequest,
