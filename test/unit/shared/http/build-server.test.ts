@@ -134,4 +134,19 @@ describe("buildServer", () => {
     expect(response.statusCode).toBe(422);
     expect(response.json()).toMatchObject({ code: "Validation.invalidBody" });
   });
+
+  it("answers 415 to a body sent as plain text", async () => {
+    const { app } = setUp();
+    app.post("/seats", (_request, reply) => reply.send());
+
+    const response = await app.inject({
+      method: "POST",
+      url: "/seats",
+      headers: { "content-type": "text/plain" },
+      payload: '{ "row": "A" }',
+    });
+
+    expect(response.statusCode).toBe(415);
+    expect(response.json()).toMatchObject({ code: "Http.requestRejected" });
+  });
 });

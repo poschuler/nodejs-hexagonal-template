@@ -44,6 +44,10 @@ export function buildServer({
     },
   });
 
+  // Only JSON. Otherwise a JSON body sent without its content type arrives as
+  // a plain text, and the answer blames its shape.
+  app.removeContentTypeParser("text/plain");
+
   // Checks bodies as they are. Fastify's default would turn 7 into "7".
   app.setValidatorCompiler(TypeBoxValidatorCompiler);
 
