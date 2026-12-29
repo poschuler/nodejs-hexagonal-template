@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loadMigrateConfig } from "#src/shared/config/config.js";
+import { loadApiConfig, loadMigrateConfig } from "#src/shared/config/config.js";
 
 const ENV = {
   PG_HOST: "db.example",
@@ -62,5 +62,48 @@ describe("loadMigrateConfig", () => {
     const env = { ...ENV, PG_HOST: "", PG_PORT: "s3cret" };
 
     expect(() => loadMigrateConfig(env)).toThrow(/^(?![^]*s3cret)/);
+  });
+});
+
+describe("loadApiConfig", () => {
+  it("adds the server to what the migrations read", () => {
+    const config = loadApiConfig({
+      ...ENV,
+      PORT: "8080",
+      HOST: "127.0.0.1",
+      DOCS_ENABLED: "true",
+    });
+
+    expect(config).toEqual({
+      ...loadMigrateConfig(ENV),
+      http: { port: 8080, host: "127.0.0.1", docsEnabled: true },
+    });
+  });
+
+  it("listens on every address and hides the docs by default", () => {
+    const config = loadApiConfig(ENV);
+
+    expect(config.http).toEqual({
+      port: 3000,
+      host: "0.0.0.0",
+      docsEnabled: false,
+    });
+  });
+
+  it("keeps the docs hidden when DOCS_ENABLED is the text false", () => {
+    const config = loadApiConfig({ ...ENV, DOCS_ENABLED: "false" });
+
+    expect(config.http.docsEnabled).toBe(false);
+  });
+
+  it.each([
+    ["PORT", "0"],
+    ["PORT", "a port"],
+    ["HOST", " "],
+    ["DOCS_ENABLED", "yes"],
+    ["DOCS_ENABLED", ""],
+    ["PG_HOST", ""],
+  ])("rejects %s when it is %j", (name, value) => {
+    expect(() => loadApiConfig({ ...ENV, [name]: value })).toThrow(name);
   });
 });

@@ -27,10 +27,19 @@ export type MigrateConfig = {
   readonly db: { readonly postgres: PostgresConfig };
 };
 
+export type HttpConfig = {
+  readonly port: number;
+  readonly host: string;
+  readonly docsEnabled: boolean;
+};
+
+export type ApiConfig = MigrateConfig & { readonly http: HttpConfig };
+
 const required = z.string().trim().min(1);
 const port = z.coerce.number().int().min(1).max(65_535);
 
-const MigrateEnv = z.object({
+// What every process needs: the log and the database.
+const CommonEnv = z.object({
   LOG_LEVEL: z.enum(LOG_LEVELS).default("info"),
   PG_HOST: required,
   PG_PORT: port.default(5432),
@@ -40,9 +49,35 @@ const MigrateEnv = z.object({
   PG_NAME: required,
 });
 
-export function loadMigrateConfig(env: EnvSource): MigrateConfig {
-  const vars = parseEnv(MigrateEnv, env);
+const ApiEnv = CommonEnv.extend({
+  PORT: port.default(3000),
+  // Every address: inside a container, 127.0.0.1 would be unreachable.
+  HOST: required.default("0.0.0.0"),
+  // Compared as a text: Boolean("false") is true.
+  DOCS_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
+});
 
+export function loadMigrateConfig(env: EnvSource): MigrateConfig {
+  return toCommonConfig(parseEnv(CommonEnv, env));
+}
+
+export function loadApiConfig(env: EnvSource): ApiConfig {
+  const vars = parseEnv(ApiEnv, env);
+
+  return {
+    ...toCommonConfig(vars),
+    http: {
+      port: vars.PORT,
+      host: vars.HOST,
+      docsEnabled: vars.DOCS_ENABLED,
+    },
+  };
+}
+
+function toCommonConfig(vars: z.output<typeof CommonEnv>): MigrateConfig {
   return {
     app: { logLevel: vars.LOG_LEVEL },
     db: {
