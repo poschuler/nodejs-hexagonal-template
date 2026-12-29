@@ -9,7 +9,7 @@ import { Product } from "../../domain/product/product.js";
 import type { ProductRepository } from "../../domain/product/product.repository.js";
 import { isStoreId } from "../../domain/store/store-id.js";
 import {
-  type StoreError,
+  type StoreNotFound,
   StoreErrors,
 } from "../../domain/store/store.errors.js";
 import type { StoreRepository } from "../../domain/store/store.repository.js";
@@ -34,7 +34,7 @@ type RegisterProductError =
   | CurrencyError
   | PriceError
   | ProductError
-  | StoreError;
+  | StoreNotFound;
 
 export class RegisterProduct {
   public constructor(private readonly deps: RegisterProductDeps) {}

@@ -19,3 +19,6 @@ export const StoreErrors = {
 } as const;
 
 export type StoreError = ErrorsOf<typeof StoreErrors>;
+
+// For a use case that only looks a store up: the others cannot happen there.
+export type StoreNotFound = ReturnType<typeof StoreErrors.notFound>;
