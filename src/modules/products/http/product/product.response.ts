@@ -1,3 +1,5 @@
+import { type Static, Type } from "typebox";
+
 import type { AmountError } from "../../../../shared/domain/amount.errors.js";
 import type { CurrencyError } from "../../../../shared/domain/currency.errors.js";
 import type { PriceError } from "../../../../shared/domain/price.errors.js";
@@ -5,22 +7,27 @@ import type { ProductError } from "../../domain/product/product.errors.js";
 import type { Product } from "../../domain/product/product.js";
 import type { StoreNotFound } from "../../domain/store/store.errors.js";
 
-export type MoneyResponse = {
-  readonly amount: string;
-  readonly currency: string;
-};
+export const MoneyResponse = Type.Object({
+  amount: Type.String(),
+  currency: Type.String(),
+});
 
-// What the API shows of a product. It does not change because Product does.
-export type ProductResponse = {
-  readonly id: string;
-  readonly name: string;
-  readonly storeId: string;
-  readonly price: MoneyResponse;
-  readonly previousPrice: MoneyResponse | null;
-  readonly priceDrop: MoneyResponse | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-};
+// What the API shows of a product. It does not change because Product does. A
+// field that is not here never leaves.
+export const ProductResponse = Type.Object(
+  {
+    id: Type.String(),
+    name: Type.String(),
+    storeId: Type.String(),
+    price: MoneyResponse,
+    previousPrice: Type.Union([MoneyResponse, Type.Null()]),
+    priceDrop: Type.Union([MoneyResponse, Type.Null()]),
+    createdAt: Type.String({ format: "date-time" }),
+    updatedAt: Type.String({ format: "date-time" }),
+  },
+  { description: "The product" },
+);
+type ProductResponse = Static<typeof ProductResponse>;
 
 export function toProductResponse(product: Product): ProductResponse {
   return {

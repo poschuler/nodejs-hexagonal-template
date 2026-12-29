@@ -7,6 +7,7 @@ import Fastify, {
   LogController,
 } from "fastify";
 
+import { registerDocs } from "./docs.js";
 import { PROBE_PATHS, type ReadinessCheck, registerProbes } from "./probes.js";
 import { answerThrown, registerProblemDetails } from "./problem-details.js";
 
@@ -19,15 +20,20 @@ export type ServerOptions = {
   readonly logger: FastifyBaseLogger;
   readonly readinessChecks: Readonly<Record<string, ReadinessCheck>>;
   readonly readinessTimeoutMs?: number;
+  // Publishes the API reference under /docs.
+  readonly docsEnabled?: boolean;
 };
 
 // Builds the server without listening: the entrypoint opens the port and the
 // tests send requests without one.
-export function buildServer({
+// Async because the docs must be loaded before the routes: one added earlier
+// would be missing from them, without any error.
+export async function buildServer({
   logger,
   readinessChecks,
   readinessTimeoutMs = READINESS_TIMEOUT_MS,
-}: ServerOptions): FastifyInstance {
+  docsEnabled = false,
+}: ServerOptions): Promise<FastifyInstance> {
   const app = Fastify({
     loggerInstance: logger,
     requestIdHeader: "x-request-id",
@@ -56,6 +62,11 @@ export function buildServer({
   });
 
   registerProblemDetails(app);
+
+  if (docsEnabled) {
+    await registerDocs(app);
+  }
+
   registerProbes(app, readinessChecks, readinessTimeoutMs);
 
   return app;

@@ -15,6 +15,8 @@ import { Uuidv7ProductIdGenerator } from "#src/modules/products/infrastructure/u
 import { Result } from "#src/shared/domain/result.js";
 import { buildServer } from "#src/shared/http/build-server.js";
 
+import { expectDocumentedAnswers } from "../../../../../support/documented-answers.js";
+
 const STORE_ID = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b01";
 const NOBODY = "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1b02";
 const NOW = new Date("2026-12-01T10:00:00.000Z");
@@ -33,10 +35,11 @@ async function setUp() {
   await stores.add(store.value);
   const products = new InMemoryProductRepository();
 
-  const app = buildServer({
+  const app = await buildServer({
     logger: pino({ level: "silent" }),
     readinessChecks: {},
   });
+  expectDocumentedAnswers(app);
   addProductRoutes(app, {
     registerProduct: new RegisterProduct({
       products,

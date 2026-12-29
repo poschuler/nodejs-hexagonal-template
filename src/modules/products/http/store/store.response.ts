@@ -1,12 +1,19 @@
+import { type Static, Type } from "typebox";
+
 import type { StoreError } from "../../domain/store/store.errors.js";
 import type { Store } from "../../domain/store/store.js";
 
-// What the API shows of a store. It does not change because Store does.
-export type StoreResponse = {
-  readonly id: string;
-  readonly name: string;
-  readonly createdAt: string;
-};
+// What the API shows of a store. It does not change because Store does. A
+// field that is not here never leaves.
+export const StoreResponse = Type.Object(
+  {
+    id: Type.String(),
+    name: Type.String(),
+    createdAt: Type.String({ format: "date-time" }),
+  },
+  { description: "The store" },
+);
+type StoreResponse = Static<typeof StoreResponse>;
 
 export function toStoreResponse(store: Store): StoreResponse {
   return {

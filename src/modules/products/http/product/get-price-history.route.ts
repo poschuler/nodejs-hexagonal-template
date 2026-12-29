@@ -1,29 +1,48 @@
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import type { FastifyInstance } from "fastify";
+import { type Static, Type } from "typebox";
 
-import { sendProblem } from "../../../../shared/http/problem-details.js";
+import {
+  problemResponse,
+  sendProblem,
+} from "../../../../shared/http/problem-details.js";
 import type { GetPriceHistory } from "../../application/price-history/get-price-history.js";
 import type { RecordedPrice } from "../../application/price-history/ports.js";
-import { type MoneyResponse, statusOf } from "./product.response.js";
+import { MoneyResponse, statusOf } from "./product.response.js";
 
-type GetPriceHistoryParams = {
-  readonly id: string;
-};
+const GetPriceHistoryParams = Type.Object({ id: Type.String() });
 
-// The newest first. Inside an object, so a field can be added next to the
-// list without breaking whoever already reads it.
-type PriceHistoryResponse = {
-  readonly prices: readonly {
-    readonly price: MoneyResponse;
-    readonly since: string;
-  }[];
-};
+// Inside an object, so a field can be added next to the list without breaking
+// whoever already reads it.
+const PriceHistoryResponse = Type.Object(
+  {
+    prices: Type.Array(
+      Type.Object({
+        price: MoneyResponse,
+        since: Type.String({ format: "date-time" }),
+      }),
+    ),
+  },
+  { description: "The latest prices, up to 100" },
+);
+type PriceHistoryResponse = Static<typeof PriceHistoryResponse>;
 
 export function addGetPriceHistoryRoute(
   app: FastifyInstance,
   getPriceHistory: GetPriceHistory,
 ): void {
-  app.get<{ Params: GetPriceHistoryParams }>(
+  app.withTypeProvider<TypeBoxTypeProvider>().get(
     "/products/:id/price-history",
+    {
+      schema: {
+        summary: "Read the latest prices of a product, the newest first",
+        params: GetPriceHistoryParams,
+        response: {
+          200: PriceHistoryResponse,
+          404: problemResponse("No product has that id"),
+        },
+      },
+    },
     async (request, reply) => {
       const result = await getPriceHistory.execute({ id: request.params.id });
 

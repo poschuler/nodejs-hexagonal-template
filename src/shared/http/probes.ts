@@ -8,6 +8,9 @@ export type ReadinessCheck = () => Promise<void>;
 
 export const PROBE_PATHS: readonly string[] = ["/health", "/ready"];
 
+// For Docker, not for whoever uses the API: they stay out of the docs.
+const HIDDEN = { schema: { hide: true } };
+
 export function registerProbes(
   app: FastifyInstance,
   checks: Readonly<Record<string, ReadinessCheck>>,
@@ -15,10 +18,10 @@ export function registerProbes(
 ): void {
   // The process is up. It checks no dependency: restarting this process would
   // not repair them.
-  app.get("/health", async () => ({ status: "ok" }));
+  app.get("/health", HIDDEN, async () => ({ status: "ok" }));
 
   // The dependencies work, so this process can receive traffic.
-  app.get("/ready", async (request, reply) => {
+  app.get("/ready", HIDDEN, async (request, reply) => {
     const failed: string[] = [];
 
     await Promise.all(

@@ -15,9 +15,9 @@ const failing: ReadinessCheck = async () => {
 };
 const hanging: ReadinessCheck = () => new Promise(() => {});
 
-function setUp(readinessChecks: Record<string, ReadinessCheck> = {}) {
+async function setUp(readinessChecks: Record<string, ReadinessCheck> = {}) {
   const logs: string[] = [];
-  const app = buildServer({
+  const app = await buildServer({
     logger: pino({}, { write: (line: string) => logs.push(line) }),
     readinessChecks,
     readinessTimeoutMs: 10,
@@ -28,7 +28,7 @@ function setUp(readinessChecks: Record<string, ReadinessCheck> = {}) {
 
 describe("buildServer", () => {
   it("is alive even when a dependency is down", async () => {
-    const { app } = setUp({ postgres: failing });
+    const { app } = await setUp({ postgres: failing });
 
     const response = await app.inject({ url: "/health" });
 
@@ -37,7 +37,7 @@ describe("buildServer", () => {
   });
 
   it("is ready when every check passes", async () => {
-    const { app } = setUp({ postgres: passing });
+    const { app } = await setUp({ postgres: passing });
 
     const response = await app.inject({ url: "/ready" });
 
@@ -46,7 +46,7 @@ describe("buildServer", () => {
   });
 
   it("is not ready while a check fails or does not answer in time", async () => {
-    const { app } = setUp({
+    const { app } = await setUp({
       postgres: failing,
       queue: passing,
       cache: hanging,
@@ -65,7 +65,7 @@ describe("buildServer", () => {
   });
 
   it("logs a probe only when something is wrong, with the cause", async () => {
-    const { app, logs } = setUp({ postgres: failing });
+    const { app, logs } = await setUp({ postgres: failing });
 
     await app.inject({ url: "/health" });
     await app.inject({ url: "/ready" });
@@ -78,7 +78,7 @@ describe("buildServer", () => {
   it.each(["/health", "/nope", "/%ZZ"])(
     "answers %s with a new request id",
     async (url) => {
-      const { app } = setUp();
+      const { app } = await setUp();
 
       const first = await app.inject({ url });
       const second = await app.inject({ url });
@@ -92,7 +92,7 @@ describe("buildServer", () => {
   );
 
   it("keeps the request id it receives", async () => {
-    const { app } = setUp();
+    const { app } = await setUp();
 
     const response = await app.inject({
       url: "/health",
@@ -103,7 +103,7 @@ describe("buildServer", () => {
   });
 
   it("answers a broken URL with a problem", async () => {
-    const { app } = setUp();
+    const { app } = await setUp();
 
     const response = await app.inject({ url: "/%ZZ" });
 
@@ -118,7 +118,7 @@ describe("buildServer", () => {
   });
 
   it("does not turn a number into a text", async () => {
-    const { app } = setUp();
+    const { app } = await setUp();
     app.post(
       "/seats",
       { schema: { body: Type.Object({ row: Type.String() }) } },
@@ -136,7 +136,7 @@ describe("buildServer", () => {
   });
 
   it("answers 415 to a body sent as plain text", async () => {
-    const { app } = setUp();
+    const { app } = await setUp();
     app.post("/seats", (_request, reply) => reply.send());
 
     const response = await app.inject({
@@ -148,5 +148,52 @@ describe("buildServer", () => {
 
     expect(response.statusCode).toBe(415);
     expect(response.json()).toMatchObject({ code: "Http.requestRejected" });
+  });
+
+  it.each(["/docs/", "/docs/openapi.json"])(
+    "does not serve %s unless it is asked to",
+    async (url) => {
+      const { app } = await setUp();
+
+      const response = await app.inject({ url });
+
+      expect(response.statusCode).toBe(404);
+    },
+  );
+
+  it("serves the reference of the API as a page", async () => {
+    const app = await buildServer({
+      logger: pino({ level: "silent" }),
+      readinessChecks: {},
+      docsEnabled: true,
+    });
+
+    const response = await app.inject({ url: "/docs/" });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["content-type"]).toContain("text/html");
+  });
+
+  it("describes the routes of the API, without the probes", async () => {
+    const app = await buildServer({
+      logger: pino({ level: "silent" }),
+      readinessChecks: {},
+      docsEnabled: true,
+    });
+    app.post(
+      "/seats",
+      { schema: { body: Type.Object({ row: Type.String() }) } },
+      (_request, reply) => reply.send(),
+    );
+
+    const response = await app.inject({ url: "/docs/openapi.json" });
+
+    expect(response.statusCode).toBe(200);
+    const { openapi, paths } = response.json<{
+      openapi: string;
+      paths: Record<string, unknown>;
+    }>();
+    expect(openapi).toBe("3.1.0");
+    expect(Object.keys(paths)).toEqual(["/seats"]);
   });
 });

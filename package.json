@@ -37,7 +37,9 @@
     "db:migrate:down": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts down"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
     "@fastify/type-provider-typebox": "^6.3.1",
+    "@scalar/fastify-api-reference": "^1.89.0",
     "bignumber.js": "^11.1.5",
     "fastify": "^5.12.10",
     "kysely": "^0.29.10",

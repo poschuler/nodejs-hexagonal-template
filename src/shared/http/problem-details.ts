@@ -8,6 +8,7 @@ import {
   type FastifyRequest,
   type FastifySchemaValidationError,
 } from "fastify";
+import { type Static, Type } from "typebox";
 
 import type { ApplicationError } from "../domain/application-error.js";
 import { HttpErrors } from "./http.errors.js";
@@ -15,14 +16,25 @@ import { type FieldError, ValidationErrors } from "./validation.errors.js";
 
 // RFC 9457. "about:blank" means the status says it all: the title is its
 // standard phrase, the detail explains this case and the code names it.
-export type ProblemDetails = {
-  readonly type: "about:blank";
-  readonly title: string;
-  readonly status: number;
-  readonly detail: string;
-  readonly code: string;
-  readonly errors?: readonly FieldError[];
-};
+const ProblemDetails = Type.Object({
+  type: Type.Literal("about:blank"),
+  title: Type.String(),
+  status: Type.Integer(),
+  detail: Type.String(),
+  code: Type.String(),
+  errors: Type.Optional(
+    Type.Array(Type.Object({ field: Type.String(), message: Type.String() })),
+  ),
+});
+type ProblemDetails = Static<typeof ProblemDetails>;
+
+// How a route declares one of its errors in the docs.
+export function problemResponse(description: string) {
+  return {
+    description,
+    content: { "application/problem+json": { schema: ProblemDetails } },
+  };
+}
 
 // The status is the route's choice: the same error can mean 404 in one route
 // and 422 in another.
@@ -37,7 +49,7 @@ export function sendProblem(
     status,
     detail: error.detail,
     code: error.code,
-    ...(error.errors && { errors: error.errors }),
+    ...(error.errors && { errors: [...error.errors] }),
   };
 
   return reply.code(status).type("application/problem+json").send(problem);

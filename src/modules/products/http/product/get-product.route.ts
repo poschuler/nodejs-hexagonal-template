@@ -1,19 +1,36 @@
+import type { TypeBoxTypeProvider } from "@fastify/type-provider-typebox";
 import type { FastifyInstance } from "fastify";
+import { Type } from "typebox";
 
-import { sendProblem } from "../../../../shared/http/problem-details.js";
+import {
+  problemResponse,
+  sendProblem,
+} from "../../../../shared/http/problem-details.js";
 import type { GetProduct } from "../../application/product/get-product.js";
-import { statusOf, toProductResponse } from "./product.response.js";
+import {
+  ProductResponse,
+  statusOf,
+  toProductResponse,
+} from "./product.response.js";
 
-type GetProductParams = {
-  readonly id: string;
-};
+const GetProductParams = Type.Object({ id: Type.String() });
 
 export function addGetProductRoute(
   app: FastifyInstance,
   getProduct: GetProduct,
 ): void {
-  app.get<{ Params: GetProductParams }>(
+  app.withTypeProvider<TypeBoxTypeProvider>().get(
     "/products/:id",
+    {
+      schema: {
+        summary: "Read a product",
+        params: GetProductParams,
+        response: {
+          200: ProductResponse,
+          404: problemResponse("No product has that id"),
+        },
+      },
+    },
     async (request, reply) => {
       const result = await getProduct.execute({ id: request.params.id });
 
