@@ -6,7 +6,8 @@ description: Adds something the application can do, with its HTTP route. Use for
 # Add a use case
 
 Read steps 2 and 4 of `docs/adding-a-module.md`. In `src/modules/products`, look
-at `change-price` for an action and `get-product` for a query.
+at `register-product` to create something, `change-price` to change it and
+`get-product` to read it.
 
 For each step, write one test, see it fail, and then the code.
 
@@ -24,7 +25,8 @@ Easy to get wrong:
 - The response has its own type: never return the entity.
 - The route declares its own statuses, and no other. The ones any route can
   answer are already in `src/shared/http/docs.ts`.
-- For data of another module, declare a port here and connect it to what that
-  module's `index.ts` offers.
+- For data of another module, follow "When a module needs another" in the guide.
+- If you need a piece that only another module has, like `price.request.ts`, move
+  it to `shared/`. Do not copy it.
 
 Done when `pnpm check` and `pnpm test:integration` pass.

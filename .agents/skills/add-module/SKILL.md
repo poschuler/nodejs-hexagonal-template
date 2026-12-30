@@ -13,10 +13,11 @@ Read `docs/adding-a-module.md`, `CONTEXT.md` and
 2. **Agree on the words and the rules.** Ask what is missing, then add the words
    to `CONTEXT.md`.
 3. **The first entity**, with `add-entity`.
-4. **The door.** `index.ts` creates the module and exports its migrations. Add
-   them to `src/entrypoints/migrate.ts`.
-5. **The first use case and its route**, with `add-use-case`. Add the module to
-   `src/entrypoints/api.ts`.
+4. **The migrations.** `index.ts` exports them. Add them to
+   `src/entrypoints/migrate.ts`.
+5. **The first use case and its route**, with `add-use-case`. `index.ts` now
+   creates the module: add it to `src/entrypoints/api.ts`, and its routes to the
+   README.
 
 Stop after each step: show what was done and wait. One entity and one use case
 are enough; the rest comes later, one by one.

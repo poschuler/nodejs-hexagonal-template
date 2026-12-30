@@ -81,6 +81,19 @@ exports the migrations.
 
 Then run `pnpm check` and `pnpm test:integration`.
 
+## When a module needs another
+
+An alert needs the price of a product, and products belong to another module:
+
+1. `alerts` declares what it needs, in `application/alert/ports.ts`:
+   `findPrice(id): Promise<Price | null>`.
+2. `products` offers it: `createProductsModule` also returns `findPrice`, built
+   on a use case. It gives a value from `shared/domain`, never its entity.
+3. `api.ts` connects them: `createAlertsModule({ db, products })`.
+
+Neither imports the other. `alerts` keeps the id with its own type,
+`domain/alert/product-id.ts`.
+
 ## Adding something smaller
 
 | To add     | Touch                                                                      |

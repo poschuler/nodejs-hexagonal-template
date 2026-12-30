@@ -2,8 +2,9 @@
 
 A module has one door, its `index.ts`. It exports a function that receives what
 the module needs, such as the database connection, and returns what the
-application uses: its routes. It also exports the module's migrations. Nobody
-imports anything else from a module.
+application uses: its routes. If another module needs something from it, it also
+returns a function for that, and the entrypoint passes it on. It also exports
+the module's migrations. Nobody imports anything else from a module.
 
 Inside, `index.ts` is the only file that picks the concrete pieces. It creates
 the repositories, gives them to the use cases, and gives those to the routes,

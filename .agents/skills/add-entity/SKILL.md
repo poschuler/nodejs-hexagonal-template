@@ -23,6 +23,9 @@ Easy to get wrong:
   requests can look at the same time.
 - If it can change, it needs a `version`.
 - Queries are plain SQL and name their columns. Never `select *`.
-- Another module's entity is kept by its id, without a foreign key.
+- Another module's entity is kept by its id, with its own type here and without a
+  foreign key.
+- If storing it has no expected failure, `add` returns nothing.
+- The port of the id generator goes in `application/`, in `ports.ts`.
 
 Done when `pnpm check` and `pnpm test:integration` pass.
