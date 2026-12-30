@@ -1,7 +1,9 @@
 # Node.js hexagonal template
 
 A starting point for Node.js services: TypeScript, Fastify, Kysely and
-Postgres, split into hexagonal modules and tested layer by layer.
+Postgres, split into
+[hexagonal modules](docs/architecture.md#hexagonal-in-short) and tested layer by
+layer.
 
 It comes with one working module, `products`: stores register products, change
 their prices and keep the history of every price. It is there to be read,
@@ -155,7 +157,11 @@ Postgres, so the fakes used by the unit tests behave like the real thing.
 - **PEN and USD** are the supported currencies. Adding one is one line in
   [`currency.ts`](src/shared/domain/currency.ts).
 
-## Why it is like this
+## Read more
+
+- [Architecture](docs/architecture.md): the pieces, and the path of a request
+- [Adding a module](docs/adding-a-module.md): what to write, in which order
+- [Glossary](CONTEXT.md): the words of the domain
 
 Every decision is written down in [`docs/adr`](docs/adr), with what else was
 considered and what it costs. To begin with:
