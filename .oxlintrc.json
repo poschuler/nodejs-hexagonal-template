@@ -45,6 +45,10 @@
       }
     },
     {
+      "files": ["test/e2e/**"],
+      "rules": { "node/no-process-env": "off" }
+    },
+    {
       "files": ["*.config.ts"],
       "rules": { "import/no-default-export": "off" }
     },
