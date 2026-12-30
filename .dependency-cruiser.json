@@ -102,7 +102,7 @@
     },
     {
       "name": "modules-only-through-index",
-      "comment": "A module reaches another module only through its public index.ts. Only the entrypoints (composition roots) may import module internals.",
+      "comment": "A module reaches another module only through its public index.ts.",
       "severity": "error",
       "from": {
         "path": "^src/modules/([^/]+)/"
@@ -110,6 +110,18 @@
       "to": {
         "path": "^src/modules/",
         "pathNot": ["^src/modules/$1/", "^src/modules/[^/]+/index\\.ts$"]
+      }
+    },
+    {
+      "name": "entrypoints-use-modules-through-index",
+      "comment": "An entrypoint starts the modules through their index.ts, like everyone else: their inside can change without touching it.",
+      "severity": "error",
+      "from": {
+        "path": "^src/entrypoints/"
+      },
+      "to": {
+        "path": "^src/modules/",
+        "pathNot": "^src/modules/[^/]+/index\\.ts$"
       }
     },
     {
