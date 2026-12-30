@@ -131,4 +131,5 @@ found its name yet.
 
 Once you have your own module, delete `src/modules/products`, its tests, its lines
 in the two entrypoints and its words in `CONTEXT.md`. Point the e2e test and the
-entrypoints test to your routes. `pnpm check` finds what is left.
+entrypoints test to your routes. `pnpm check` finds the broken imports, but not
+the SQL or the routes that the tests use: run them all.

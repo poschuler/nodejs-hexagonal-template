@@ -29,3 +29,7 @@ While a deployment is under way, the old version of the API may run for a moment
 with the new tables. A migration has to leave both working: first add, and remove
 only when nobody uses it. In Compose both programs share the same Postgres user;
 in production they can have one each.
+
+Going back to the previous version means starting only its `api`: its `migrate`
+stops with an error, because it finds a migration it does not know. In Compose,
+`docker compose up -d --no-deps api`.

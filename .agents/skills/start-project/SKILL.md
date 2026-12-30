@@ -12,11 +12,14 @@ Two parts, at two moments. Ask which one is wanted.
 Ask for the name of the project and of the database. Then change:
 
 - `package.json`: name, description, keywords, author and version.
-- `compose.yaml`: `name`, and `image` in both services.
-- `src/shared/http/docs.ts`: what the API reference shows.
-- `.env.example`: `PG_NAME`.
+- `compose.yaml`: `name`, and `image` in both services. Do it before building, or
+  the new image replaces the one of the template.
+- `src/shared/http/docs.ts`: title and version.
+- `.env.example`, and `.env` if there is one: `PG_NAME`.
+- `CONTEXT.md`: its title.
 - `README.md`: title, introduction, "Start your own project" and "Versions".
-- `LICENSE`: ask, do not choose.
+- The license: ask, do not choose. It is in `LICENSE`, `package.json` and the
+  README. The MIT license asks to keep its notice in copies.
 
 A database that already exists keeps its old name. Creating it again deletes its
 data: ask first.
@@ -29,10 +32,12 @@ Done when `git grep nodejs-hexagonal-template` finds only this file and
 Only when another module already works: `products` is the example the guide and
 these skills point to.
 
-1. Follow "Removing `products`" in `docs/adding-a-module.md`.
-2. Point the guide and these skills to the new module.
-3. Update the README, `docs/architecture.md` and the ADRs that talk about it.
-4. Its tables stay in every database that has them. Say so, and drop them only
+1. Look in `src/entrypoints/api.ts` for modules that receive something from
+   `products`. If there is one, stop and ask what will provide it.
+2. Follow "Removing `products`" in `docs/adding-a-module.md`.
+3. Point the guide and these skills to the new module.
+4. Update the README, `docs/architecture.md` and the ADRs that talk about it.
+5. Its tables stay in every database that has them. Say so, and drop them only
    if asked.
 
 Done when each result of `git grep -i products` has a reason to be there, and
