@@ -49,7 +49,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@swc/core": "^1.16.30",
     "@testcontainers/postgresql": "^12.2.3",
     "@tsconfig/node26": "^26.0.2",
     "@types/node": "^26.6.12",
@@ -57,11 +56,11 @@
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "^18.9.1",
     "oxfmt": "0.82.0",
-    "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "rimraf": "^6.1.5",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.4.2",
     "vitest": "5.1.2"
   },
