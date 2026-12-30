@@ -73,6 +73,7 @@ on your computer and restarts when you save a file.
 pnpm install
 docker compose up -d --wait postgres
 pnpm db:migrate
+pnpm db:seed   # optional: some stores and products to try
 pnpm dev
 ```
 
@@ -84,6 +85,7 @@ use the same port.
 | `pnpm dev`                      | Runs the API and restarts it on every change                        |
 | `pnpm db:migrate`               | Applies the pending migrations                                      |
 | `pnpm db:migrate:down products` | Reverts the last one of that module, **and the data in its tables** |
+| `pnpm db:seed`                  | Adds example data. It can be repeated                               |
 | `pnpm check`                    | Format, lint, types, dependency rules and unit tests                |
 | `pnpm lint:fix`, `pnpm format`  | Fix what can be fixed alone                                         |
 | `pnpm build`, `pnpm start`      | Compile to `dist/` and run it                                       |

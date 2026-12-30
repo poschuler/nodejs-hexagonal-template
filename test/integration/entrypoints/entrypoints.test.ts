@@ -1,44 +1,17 @@
-import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
-import { describe, expect, inject, it, onTestFinished, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createTestDatabase } from "../support/postgres.js";
+import { envFor, run } from "../support/programs.js";
+
+const API = "src/entrypoints/api.ts";
+const MIGRATE = "src/entrypoints/migrate.ts";
 
 const WAIT = { timeout: 10_000, interval: 50 };
-
-// The real program in its own process. It gets only these variables, so
-// nothing set on this computer can make a test pass.
-function run(
-  name: "api" | "migrate",
-  env: Record<string, string>,
-  args: string[] = [],
-) {
-  const child = spawn(
-    process.execPath,
-    ["--import", "tsx", `src/entrypoints/${name}.ts`, ...args],
-    { env },
-  );
-  onTestFinished(() => {
-    child.kill("SIGKILL");
-  });
-
-  let output = "";
-  const collect = (chunk: Buffer) => {
-    output += chunk.toString();
-  };
-  child.stdout.on("data", collect);
-  child.stderr.on("data", collect);
-
-  return {
-    output: () => output,
-    exitCode: once(child, "close").then(([code]: unknown[]) => code),
-    stop: () => child.kill("SIGTERM"),
-  };
-}
 
 async function freePort(): Promise<number> {
   const server = createServer().listen(0, "127.0.0.1");
@@ -54,30 +27,13 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
-async function envFor(db: Kysely<unknown>, port: number) {
-  const server = inject("postgres");
-  const { rows } = await sql<{ name: string }>`
-    select current_database() as name
-  `.execute(db);
-
-  return {
-    PG_HOST: server.host,
-    PG_PORT: String(server.port),
-    PG_USER: server.user,
-    PG_PASSWORD: server.password,
-    PG_NAME: rows[0]?.name,
-    HOST: "127.0.0.1",
-    PORT: String(port),
-  };
-}
-
 async function setUp() {
   const db = await createTestDatabase();
   const port = await freePort();
 
   return {
     db,
-    env: await envFor(db, port),
+    env: { ...(await envFor(db)), HOST: "127.0.0.1", PORT: String(port) },
     url: `http://127.0.0.1:${port}`,
   };
 }
@@ -94,9 +50,9 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
   it("migrate, start, and finish what is under way before stopping", async () => {
     const { db, env, url } = await setUp();
 
-    expect(await run("migrate", env).exitCode).toBe(0);
+    expect(await run(MIGRATE, env).exitCode).toBe(0);
 
-    const api = run("api", env);
+    const api = run(API, env);
     await vi.waitFor(async () => {
       expect((await fetch(`${url}/ready`)).status).toBe(200);
     }, WAIT);
@@ -137,7 +93,7 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
     const { env, url } = await setUp();
 
     // Nobody listens there.
-    run("api", { ...env, PG_PORT: String(await freePort()) });
+    run(API, { ...env, PG_PORT: String(await freePort()) });
 
     await vi.waitFor(async () => {
       expect((await fetch(`${url}/health`)).status).toBe(200);
@@ -147,10 +103,10 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
 
   it("migrate down reverts the last migration of a module", async () => {
     const { db, env } = await setUp();
-    await run("migrate", env).exitCode;
+    await run(MIGRATE, env).exitCode;
     expect(await hasStoresTable(db)).toBe(true);
 
-    const program = run("migrate", env, ["down", "products"]);
+    const program = run(MIGRATE, env, ["down", "products"]);
 
     expect(await program.exitCode).toBe(0);
     expect(await hasStoresTable(db)).toBe(false);
@@ -161,9 +117,9 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
     { name: "a module it does not know", args: ["down", "prodcts"] },
   ])("migrate down changes nothing with $name", async ({ args }) => {
     const { db, env } = await setUp();
-    await run("migrate", env).exitCode;
+    await run(MIGRATE, env).exitCode;
 
-    const program = run("migrate", env, args);
+    const program = run(MIGRATE, env, args);
 
     expect(await program.exitCode).toBe(1);
     expect(program.output()).toContain("products");
@@ -173,17 +129,17 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
   it("migrate changes nothing when it does not know the command", async () => {
     const { db, env } = await setUp();
 
-    const program = run("migrate", env, ["dwon"]);
+    const program = run(MIGRATE, env, ["dwon"]);
 
     expect(await program.exitCode).toBe(1);
     expect(program.output()).toContain("dwon");
     expect(await hasStoresTable(db)).toBe(false);
   });
 
-  it.each(["api", "migrate"] as const)(
+  it.each(["api", "migrate"])(
     "%s does not start without its variables, and names them",
     async (name) => {
-      const program = run(name, {});
+      const program = run(`src/entrypoints/${name}.ts`, {});
 
       expect(await program.exitCode).toBe(1);
       expect(program.output()).toContain("PG_HOST");

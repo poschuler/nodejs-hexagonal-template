@@ -34,7 +34,8 @@
     "dev": "tsx watch --env-file-if-exists=.env src/entrypoints/api.ts",
     "start": "node --env-file-if-exists=.env --enable-source-maps dist/entrypoints/api.js",
     "db:migrate": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts",
-    "db:migrate:down": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts down"
+    "db:migrate:down": "tsx --env-file-if-exists=.env src/entrypoints/migrate.ts down",
+    "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts"
   },
   "dependencies": {
     "@fastify/swagger": "^9.10.0",

@@ -37,7 +37,7 @@
   },
   "overrides": [
     {
-      "files": ["src/entrypoints/**"],
+      "files": ["src/entrypoints/**", "scripts/**"],
       "rules": {
         "node/no-process-env": "off",
         "node/no-top-level-await": "off",

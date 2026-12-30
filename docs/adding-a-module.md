@@ -77,6 +77,7 @@ exports the migrations.
 
 - `src/entrypoints/api.ts`: `createAlertsModule({ db }).addRoutes(app);`
 - `src/entrypoints/migrate.ts`: its migrations, in the list `modules`.
+- `scripts/seed.ts`: some example data for development.
 - `CONTEXT.md`: its words.
 
 Test the wiring too: the `index.ts`, the migrations and, in
@@ -119,6 +120,7 @@ remove in a later release.
 | A calculation of the business       | `domain/`, as a method or a plain function                                                                                                                             |
 | A client of another service         | A port in `application/`, and its adapter in `infrastructure/`, with a timeout                                                                                         |
 | A worker, a scheduled task or a CLI | Its own folder in the module, next to `http/`, calling the same use cases, and an entrypoint to start it. Add the folder to the rule `adapters-do-not-know-each-other` |
+| Data the application needs to work  | A migration, in plain SQL and with fixed ids. Example data for development goes in `scripts/seed.ts`                                                                   |
 | Something two modules use           | `shared/`, when the second one needs it and not before                                                                                                                 |
 | Something from another module       | Ask for it through its `index.ts`. Keep the id, do not join its tables                                                                                                 |
 
