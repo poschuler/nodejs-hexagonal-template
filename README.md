@@ -172,6 +172,19 @@ considered and what it costs. To begin with:
 - [Money is exact decimals, and travels as text](docs/adr/0008-money-is-exact-decimals-and-travels-as-text.md)
 - [Plain SQL through Kysely](docs/adr/0006-plain-sql-through-kysely-and-migrations-per-module.md)
 
+## Skills (beta)
+
+Instructions for coding assistants, in [`.agents/skills`](.agents/skills). They
+are **in beta**: they may change, and what they produce needs a careful review.
+
+| Skill           | What it does                                         |
+| --------------- | ---------------------------------------------------- |
+| `start-project` | Gives the project its name, and removes `products`   |
+| `add-module`    | A new module, up to its first working route          |
+| `add-entity`    | An entity with its rules, repository and table       |
+| `add-use-case`  | Something the application can do, with its route     |
+| `change-table`  | Changes a table without breaking the running version |
+
 ## Start your own project
 
 Press **Use this template** on GitHub, or clone a version:
