@@ -145,14 +145,29 @@ describe("the entrypoints", { timeout: 20_000 }, () => {
     expect((await fetch(`${url}/ready`)).status).toBe(503);
   });
 
-  it("migrate down reverts the last migration", async () => {
+  it("migrate down reverts the last migration of a module", async () => {
     const { db, env } = await setUp();
     await run("migrate", env).exitCode;
     expect(await hasStoresTable(db)).toBe(true);
 
-    expect(await run("migrate", env, ["down"]).exitCode).toBe(0);
+    const program = run("migrate", env, ["down", "products"]);
 
+    expect(await program.exitCode).toBe(0);
     expect(await hasStoresTable(db)).toBe(false);
+  });
+
+  it.each([
+    { name: "no module", args: ["down"] },
+    { name: "a module it does not know", args: ["down", "prodcts"] },
+  ])("migrate down changes nothing with $name", async ({ args }) => {
+    const { db, env } = await setUp();
+    await run("migrate", env).exitCode;
+
+    const program = run("migrate", env, args);
+
+    expect(await program.exitCode).toBe(1);
+    expect(program.output()).toContain("products");
+    expect(await hasStoresTable(db)).toBe(true);
   });
 
   it("migrate changes nothing when it does not know the command", async () => {

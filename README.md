@@ -79,14 +79,14 @@ pnpm dev
 If the whole stack is up, stop its API first with `docker compose stop api`: both
 use the same port.
 
-| Command                        | What it does                                         |
-| ------------------------------ | ---------------------------------------------------- |
-| `pnpm dev`                     | Runs the API and restarts it on every change         |
-| `pnpm db:migrate`              | Applies the pending migrations                       |
-| `pnpm db:migrate:down`         | Reverts the last one, **and the data in its tables** |
-| `pnpm check`                   | Format, lint, types, dependency rules and unit tests |
-| `pnpm lint:fix`, `pnpm format` | Fix what can be fixed alone                          |
-| `pnpm build`, `pnpm start`     | Compile to `dist/` and run it                        |
+| Command                         | What it does                                                        |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                      | Runs the API and restarts it on every change                        |
+| `pnpm db:migrate`               | Applies the pending migrations                                      |
+| `pnpm db:migrate:down products` | Reverts the last one of that module, **and the data in its tables** |
+| `pnpm check`                    | Format, lint, types, dependency rules and unit tests                |
+| `pnpm lint:fix`, `pnpm format`  | Fix what can be fixed alone                                         |
+| `pnpm build`, `pnpm start`      | Compile to `dist/` and run it                                       |
 
 ## Structure
 

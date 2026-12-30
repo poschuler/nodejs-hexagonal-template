@@ -76,7 +76,7 @@ exports the migrations.
 ### 6. Plug it in
 
 - `src/entrypoints/api.ts`: `createAlertsModule({ db }).addRoutes(app);`
-- `src/entrypoints/migrate.ts`: its migrations, next to the others.
+- `src/entrypoints/migrate.ts`: its migrations, in the list `modules`.
 - `CONTEXT.md`: its words.
 
 Then run `pnpm check` and `pnpm test:integration`.
