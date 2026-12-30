@@ -38,3 +38,7 @@ service we called is not our 404.
 
 A client can treat every error with the same code. Each entity has a table from
 code to status, and a new error does not compile until it has one there.
+
+There is one exception: what cannot even be read as HTTP. Node rejects it before
+there is a request, and Fastify answers with its own short JSON. A proxy in front
+would answer in its own way too.

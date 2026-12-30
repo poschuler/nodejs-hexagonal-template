@@ -79,6 +79,10 @@ exports the migrations.
 - `src/entrypoints/migrate.ts`: its migrations, in the list `modules`.
 - `CONTEXT.md`: its words.
 
+Test the wiring too: the `index.ts`, the migrations and, in
+`test/integration/entrypoints/`, that the programs know the module. To run one
+file: `pnpm test <file>` or `pnpm test:integration <file>`.
+
 Then run `pnpm check` and `pnpm test:integration`.
 
 ## When a module needs another
@@ -129,7 +133,11 @@ found its name yet.
 
 ## Removing `products`
 
+First look in `src/entrypoints/api.ts`: if another module receives something from
+`products`, decide what will provide it, and change that module before deleting.
+
 Once you have your own module, delete `src/modules/products`, its tests, its lines
-in the two entrypoints and its words in `CONTEXT.md`. Point the e2e test and the
-entrypoints test to your routes. `pnpm check` finds the broken imports, but not
-the SQL or the routes that the tests use: run them all.
+in the two entrypoints and the words of `CONTEXT.md` that nothing uses any more.
+Point the e2e test and the entrypoints test to your routes. `pnpm check` finds
+the broken imports, but not the SQL or the routes that the tests use: run them
+all.

@@ -26,6 +26,9 @@ Easy to get wrong:
 - Another module's entity is kept by its id, with its own type here and without a
   foreign key.
 - If storing it has no expected failure, `add` returns nothing.
+- The port has `findById` even if no route reads yet: the contract needs it.
+- If you need a piece that only another module has, like `price.mapper.ts`, move
+  it to `shared/`. Do not copy it.
 - The port of the id generator goes in `application/`, in `ports.ts`.
 
 Done when `pnpm check` and `pnpm test:integration` pass.

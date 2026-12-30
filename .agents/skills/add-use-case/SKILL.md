@@ -15,7 +15,9 @@ For each step, write one test, see it fail, and then the code.
 2. **The use case**: one class with an `execute`. If it needs a new query, it
    goes in the port, the contract and both repositories.
 3. **The route**: one file, added to `*.routes.ts`.
-4. **The door**: create the use case in `index.ts`.
+4. **The door**: create the use case in `index.ts`, and test the route through
+   it. Without that line the route answers 500.
+5. **The README**: add the route to its table.
 
 Easy to get wrong:
 
