@@ -88,6 +88,9 @@ use the same port.
 | `pnpm lint:fix`, `pnpm format`  | Fix what can be fixed alone                                         |
 | `pnpm build`, `pnpm start`      | Compile to `dist/` and run it                                       |
 
+To try the routes by hand, open [`requests/api.http`](requests/api.http) in VS
+Code with the REST Client extension.
+
 ## Structure
 
 ```

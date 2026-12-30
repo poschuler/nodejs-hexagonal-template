@@ -100,13 +100,13 @@ Neither imports the other. `alerts` keeps the id with its own type,
 
 ## Adding something smaller
 
-| To add     | Touch                                                                      |
-| ---------- | -------------------------------------------------------------------------- |
-| A use case | Its class, and a line in `index.ts`                                        |
-| A route    | Its file, the list in `*.routes.ts`, and `index.ts` if the use case is new |
-| A column   | A new migration, the row, the mapper, the queries and the contract         |
-| An error   | `*.errors.ts`; the compiler then asks for its status                       |
-| A variable | `config.ts`, `.env.example`, `compose.yaml` and the README                 |
+| To add     | Touch                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| A use case | Its class, and a line in `index.ts`                                                                        |
+| A route    | Its file, the list in `*.routes.ts`, `index.ts` if the use case is new, the README and `requests/api.http` |
+| A column   | A new migration, the row, the mapper, the queries and the contract                                         |
+| An error   | `*.errors.ts`; the compiler then asks for its status                                                       |
+| A variable | `config.ts`, `.env.example`, `compose.yaml` and the README                                                 |
 
 A migration that has already run somewhere is never edited: write another one.
 While a new version is deployed the old one is still running, so add first, and

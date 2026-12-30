@@ -1,0 +1,150 @@
+# Every route, with its good answers and its errors. For the REST Client
+# extension of VS Code.
+#
+# Start the API first: pnpm dev. Then send the requests in order: the later ones
+# use the ids of the first two. Send "Register a store" again to start with new
+# data.
+
+@baseUrl = http://localhost:{{$dotenv PORT}}
+
+### ---------- Stores ----------
+
+### 201: registers a store. The number makes the name new each time
+# @name store
+POST {{baseUrl}}/stores
+Content-Type: application/json
+
+{ "name": "Corner shop {{$timestamp}}" }
+
+### 200: reads it
+GET {{baseUrl}}/stores/{{store.response.body.$.id}}
+
+### 409 Store.alreadyExists: the same name
+POST {{baseUrl}}/stores
+Content-Type: application/json
+
+{ "name": "{{store.response.body.$.name}}" }
+
+### 422 Store.invalidName: only spaces
+POST {{baseUrl}}/stores
+Content-Type: application/json
+
+{ "name": "   " }
+
+### 404 Store.notFound: no store has that id
+GET {{baseUrl}}/stores/0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05
+
+### ---------- Products ----------
+
+### 201: registers a product. 19.999 is rounded to 20.00
+# @name product
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Coffee",
+  "storeId": "{{store.response.body.$.id}}",
+  "price": { "amount": "19.999", "currency": "PEN" }
+}
+
+### 200: reads it. It has no previous price yet
+GET {{baseUrl}}/products/{{product.response.body.$.id}}
+
+### 409 Product.alreadyExists: the same name in the same store, whatever the case
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "COFFEE",
+  "storeId": "{{store.response.body.$.id}}",
+  "price": { "amount": "5.00", "currency": "PEN" }
+}
+
+### 422 Store.notFound: the store is part of the body, so it is not a 404
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Tea",
+  "storeId": "0193e5a0-7c1b-7a2e-9f3d-2b6c8e4f1a05",
+  "price": { "amount": "5.00", "currency": "PEN" }
+}
+
+### 422 Currency.unsupported
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Tea",
+  "storeId": "{{store.response.body.$.id}}",
+  "price": { "amount": "5.00", "currency": "EUR" }
+}
+
+### 404 Product.notFound: text that is not an id belongs to nothing
+GET {{baseUrl}}/products/coffee
+
+### ---------- Prices ----------
+
+### 200: lowers the price. The answer shows the previous one and the drop
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": "15.00", "currency": "PEN" }
+
+### 200: raises it. There is no drop now
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": "18.00", "currency": "PEN" }
+
+### 200: every price it had, the newest first. Sending the same price again adds nothing
+GET {{baseUrl}}/products/{{product.response.body.$.id}}/price-history
+
+### 422 Product.currencyMismatch: a product keeps its currency
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": "15.00", "currency": "USD" }
+
+### 422 Price.negative
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": "-1.00", "currency": "PEN" }
+
+### 422 Amount.invalid
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": "ten", "currency": "PEN" }
+
+### ---------- Errors any route can answer ----------
+
+### 422 Validation.invalidBody: the amount is a number, and it has to be text
+PUT {{baseUrl}}/products/{{product.response.body.$.id}}/price
+Content-Type: application/json
+
+{ "amount": 15, "currency": "PEN" }
+
+### 400 Http.malformedJson
+POST {{baseUrl}}/stores
+Content-Type: application/json
+
+{ "name":
+
+### 415 Http.requestRejected: only JSON
+POST {{baseUrl}}/stores
+Content-Type: text/plain
+
+Corner shop
+
+### 404 Http.routeNotFound
+GET {{baseUrl}}/nothing
+
+### ---------- Probes ----------
+
+### 200: the process is up
+GET {{baseUrl}}/health
+
+### 200: it can reach Postgres. 503 Http.notReady after: docker compose stop postgres
+GET {{baseUrl}}/ready

@@ -17,7 +17,7 @@ For each step, write one test, see it fail, and then the code.
 3. **The route**: one file, added to `*.routes.ts`.
 4. **The door**: create the use case in `index.ts`, and test the route through
    it. Without that line the route answers 500.
-5. **The README**: add the route to its table.
+5. **The README and `requests/api.http`**: add the route to both.
 
 Easy to get wrong:
 
