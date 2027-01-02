@@ -21,6 +21,10 @@ outside, and can be changed for something else.
 One rule holds it together: **dependencies point inwards**. `infrastructure/`
 knows the domain, and the domain does not know there is a database.
 
+The use cases are the ports on the way in (_driving ports_). They have no
+separate interface: the routes already depend inwards, so there is nothing to
+invert.
+
 The hexagon says nothing about what is inside. Splitting it into a domain and use
 cases is our choice, and so are the entities and value objects.
 

@@ -1,6 +1,6 @@
 # Modules are hexagonal, with an application layer
 
-Each module lives in `src/modules/<module>/` and has four layers. `domain/`
+Each module lives in `src/modules/<module>/` and has four folders. `domain/`
 holds the entities, the value objects and their rules. `application/` holds the
 use cases, one class each. `http/` is the way in: it turns a request into a call
 to a use case. `infrastructure/` is the way out: Postgres, the in-memory
